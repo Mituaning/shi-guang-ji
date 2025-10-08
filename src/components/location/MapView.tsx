@@ -1,29 +1,25 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  MapPin, 
-  Navigation, 
-  Layers,
+import {
+  MapPin,
+  Navigation,
   ZoomIn,
   ZoomOut,
   Compass,
   Globe,
-  Camera,
   Star,
-  Clock,
   TrendingUp,
   Map as MapIcon,
   Route,
   Home,
-  Plane
+  Plane,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { locationService, LocationData, PlaceMemory, TravelPath } from '@/services/location';
+import { locationService, LocationData, PlaceMemory } from '@/services/location';
 
 interface MapViewProps {
   userId: string;
@@ -31,50 +27,58 @@ interface MapViewProps {
   onPlaceClick?: (place: PlaceMemory) => void;
 }
 
-// 地图样式配置
-const MAP_STYLES = {
-  default: '默认',
-  satellite: '卫星',
-  terrain: '地形',
-  dark: '暗黑'
-};
-
-// 模拟地图数据（实际项目中应使用真实地图SDK）
-interface MapMarker {
-  id: string;
-  lat: number;
-  lng: number;
-  type: 'current' | 'memory' | 'favorite';
-  data: LocationData | PlaceMemory;
-}
-
-export const MapView: React.FC<MapViewProps> = ({ 
-  userId, 
+export const MapView: React.FC<MapViewProps> = ({
+  userId: _userId,
   onLocationSelect,
-  onPlaceClick 
+  onPlaceClick,
 }) => {
+  void _userId;
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<LocationData | null>(null);
   const [placeMemories, setPlaceMemories] = useState<PlaceMemory[]>([]);
-  const [travelPaths, setTravelPaths] = useState<TravelPath[]>([]);
   const [selectedPlace, setSelectedPlace] = useState<PlaceMemory | null>(null);
-  const [mapStyle, setMapStyle] = useState('default');
-  const [showPaths, setShowPaths] = useState(true);
-  const [showMemories, setShowMemories] = useState(true);
   const [isTracking, setIsTracking] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(12);
   const [viewMode, setViewMode] = useState<'map' | 'list' | 'stats'>('map');
 
-  // 初始化地图
+  // 加载位置数据
+  const loadLocationData = useCallback(() => {
+    const memories = locationService.getAllPlaceMemories();
+    setPlaceMemories(memories);
+  }, []);
+
+  // 更新地图中心
+  const updateMapCenter = useCallback((lat: number, lng: number) => {
+    // 实际项目中调用地图SDK的方法
+    console.log('更新地图中心:', lat, lng);
+  }, []);
+
+  // 初始化地图（这里是模拟，实际应集成地图SDK）
+  const initMap = useCallback(async () => {
+    setTimeout(() => {
+      setMapLoaded(true);
+    }, 1000);
+
+    try {
+      const location = await locationService.getCurrentLocation();
+      setCurrentLocation(location);
+      updateMapCenter(location.latitude, location.longitude);
+      onLocationSelect?.(location);
+    } catch (error) {
+      console.error('获取位置失败:', error);
+    }
+  }, [onLocationSelect, updateMapCenter]);
+
+  // 初始化地图数据
   useEffect(() => {
     initMap();
     loadLocationData();
 
-    // 监听位置更新
     const handleLocationUpdate = (location: LocationData) => {
       setCurrentLocation(location);
       updateMapCenter(location.latitude, location.longitude);
+      onLocationSelect?.(location);
     };
 
     locationService.on('locationUpdate', handleLocationUpdate);
@@ -82,37 +86,7 @@ export const MapView: React.FC<MapViewProps> = ({
     return () => {
       locationService.off('locationUpdate', handleLocationUpdate);
     };
-  }, []);
-
-  // 初始化地图（这里是模拟，实际应集成地图SDK）
-  const initMap = async () => {
-    // 模拟地图加载
-    setTimeout(() => {
-      setMapLoaded(true);
-    }, 1000);
-
-    // 获取当前位置
-    try {
-      const location = await locationService.getCurrentLocation();
-      setCurrentLocation(location);
-    } catch (error) {
-      console.error('获取位置失败:', error);
-    }
-  };
-
-  // 加载位置数据
-  const loadLocationData = () => {
-    const memories = locationService.getAllPlaceMemories();
-    const paths = locationService.getAllTravelPaths();
-    setPlaceMemories(memories);
-    setTravelPaths(paths);
-  };
-
-  // 更新地图中心
-  const updateMapCenter = (lat: number, lng: number) => {
-    // 实际项目中调用地图SDK的方法
-    console.log('更新地图中心:', lat, lng);
-  };
+  }, [initMap, loadLocationData, onLocationSelect, updateMapCenter]);
 
   // 切换追踪模式
   const toggleTracking = () => {
@@ -131,6 +105,7 @@ export const MapView: React.FC<MapViewProps> = ({
       setCurrentLocation(location);
       updateMapCenter(location.latitude, location.longitude);
       setZoomLevel(15);
+      onLocationSelect?.(location);
     } catch (error) {
       console.error('定位失败:', error);
     }
@@ -202,13 +177,6 @@ export const MapView: React.FC<MapViewProps> = ({
             onClick={locateMe}
           >
             <Navigation className="w-4 h-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="rounded-full w-10 h-10 p-0"
-          >
-            <Layers className="w-4 h-4" />
           </Button>
         </div>
 

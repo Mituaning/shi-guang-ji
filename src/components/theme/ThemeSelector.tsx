@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Palette, Sun, Moon, Sparkles, Leaf, Crown, X } from 'lucide-react';
+import { Check, Palette, Sun, Moon, Sparkles, Leaf, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useThemeStore } from '@/stores/themeStore';
-import { themes, themeCategories, Theme } from '@/lib/themes';
+import { themeCategories, Theme } from '@/lib/themes';
 
 interface ThemeSelectorProps {
   showCustomization?: boolean;

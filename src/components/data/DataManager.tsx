@@ -12,7 +12,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select'
-import { Progress } from '@/components/ui/progress'
+import { Progress as ProgressBar } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   Download, 
@@ -30,7 +30,20 @@ import {
   Package,
   Settings
 } from 'lucide-react'
-import { useDataStore, dataUtils, ExportFormat, DataType, ExportOptions, ImportOptions } from '@/stores/dataStore'
+import {
+  useDataStore,
+  dataUtils,
+  ExportFormat,
+  DataType,
+  ExportOptions,
+  ImportOptions,
+  ExportResult,
+  ImportResult,
+  Progress,
+  ExportDataSet,
+  PreviewRow
+} from '@/stores/dataStore'
+import { Diary, CheckIn, MediaFile } from '@/types/database'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useCheckInStore } from '@/stores/checkInStore'
 import { useMediaStore } from '@/stores/mediaStore'
@@ -81,7 +94,12 @@ export function DataManager({ className }: DataManagerProps) {
         </CardHeader>
         
         <CardContent>
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) =>
+              setActiveTab(value as 'export' | 'import' | 'backup')
+            }
+          >
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="export" className="flex items-center space-x-2">
                 <Download className="h-4 w-4" />
@@ -149,14 +167,14 @@ export function DataManager({ className }: DataManagerProps) {
 
 // 导出面板组件
 interface ExportPanelProps {
-  diaries: any[]
-  checkIns: any[]
-  mediaFiles: any[]
+  diaries: Diary[]
+  checkIns: CheckIn[]
+  mediaFiles: MediaFile[]
   exporting: boolean
-  exportProgress: any
-  exportResult: any
+  exportProgress: Progress | null
+  exportResult: ExportResult | null
   error: string | null
-  onExport: (data: any, options: ExportOptions) => Promise<void>
+  onExport: (data: ExportDataSet, options: ExportOptions) => Promise<void>
   onClear: () => void
 }
 
@@ -312,7 +330,7 @@ function ExportPanel({
                 <span className="text-sm font-medium">{exportProgress.phase}</span>
                 <span className="text-sm text-muted-foreground">{exportProgress.percentage}%</span>
               </div>
-              <Progress value={exportProgress.percentage} className="w-full" />
+              <ProgressBar value={exportProgress.percentage} className="w-full" />
               <p className="text-sm text-muted-foreground">{exportProgress.message}</p>
             </div>
           </CardContent>
@@ -380,12 +398,12 @@ function ExportPanel({
 // 导入面板组件
 interface ImportPanelProps {
   importing: boolean
-  importProgress: any
-  importResult: any
-  previewData: any[] | null
+  importProgress: Progress | null
+  importResult: ImportResult | null
+  previewData: PreviewRow[] | null
   error: string | null
-  onImport: (file: File, options: ImportOptions) => Promise<any>
-  onPreview: (file: File) => Promise<any[]>
+  onImport: (file: File, options: ImportOptions) => Promise<ImportResult>
+  onPreview: (file: File) => Promise<PreviewRow[]>
   onClear: () => void
 }
 
@@ -487,7 +505,10 @@ function ImportPanel({
               
               <div className="space-y-2">
                 <label className="text-sm font-medium">文件格式</label>
-                <Select value={importFormat} onValueChange={(value) => setImportFormat(value as any)}>
+          <Select
+            value={importFormat}
+            onValueChange={(value) => setImportFormat(value as 'json' | 'csv')}
+          >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -550,7 +571,7 @@ function ImportPanel({
                 <span className="text-sm font-medium">{importProgress.phase}</span>
                 <span className="text-sm text-muted-foreground">{importProgress.percentage}%</span>
               </div>
-              <Progress value={importProgress.percentage} className="w-full" />
+              <ProgressBar value={importProgress.percentage} className="w-full" />
               <p className="text-sm text-muted-foreground">{importProgress.message}</p>
             </div>
           </CardContent>
@@ -644,14 +665,14 @@ function ImportPanel({
 
 // 备份面板组件
 interface BackupPanelProps {
-  diaries: any[]
-  checkIns: any[]
-  mediaFiles: any[]
+  diaries: Diary[]
+  checkIns: CheckIn[]
+  mediaFiles: MediaFile[]
   exporting: boolean
-  exportProgress: any
-  exportResult: any
+  exportProgress: Progress | null
+  exportResult: ExportResult | null
   error: string | null
-  onBackup: (data: any) => Promise<void>
+  onBackup: (data: ExportDataSet) => Promise<void>
   onClear: () => void
 }
 
@@ -768,7 +789,7 @@ function BackupPanel({
                 <span className="text-sm font-medium">{exportProgress.phase}</span>
                 <span className="text-sm text-muted-foreground">{exportProgress.percentage}%</span>
               </div>
-              <Progress value={exportProgress.percentage} className="w-full" />
+              <ProgressBar value={exportProgress.percentage} className="w-full" />
               <p className="text-sm text-muted-foreground">{exportProgress.message}</p>
             </div>
           </CardContent>

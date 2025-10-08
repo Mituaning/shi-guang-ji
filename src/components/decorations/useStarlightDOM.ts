@@ -6,11 +6,13 @@ export function useStarlightDOM(
   container: React.RefObject<HTMLDivElement>,
   cfg: StarlightConfig,
 ) {
+  const { enabled, density } = cfg
+
   useEffect(() => {
     const el = container.current
     if (!el) return
-    const cleanup = mountStarlight(el, cfg)
+    const cleanup = mountStarlight(el, { enabled, density })
     return () => cleanup && cleanup()
-  }, [container, cfg?.enabled, cfg?.density])
+  }, [container, density, enabled])
 }
 

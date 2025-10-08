@@ -46,7 +46,19 @@ export const SakuraProvider: React.FC = () => {
 
   if (!show) return null;
 
-  const { butterfliesEnabled, butterfliesCount, starlightEnabled, starlightDensity } = decorations?.surprises || {} as any;
+  const surprises = decorations?.surprises ?? {
+    butterfliesEnabled: false,
+    butterfliesCount: 2,
+    starlightEnabled: false,
+    starlightDensity: 20,
+  };
+
+  const {
+    butterfliesEnabled,
+    butterfliesCount,
+    starlightEnabled,
+    starlightDensity,
+  } = surprises;
 
   const inits = [
     createSakuraInitializer({

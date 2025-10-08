@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAuthStore } from '@/stores/authStore'
 import { useMediaStore, mediaUtils } from '@/stores/mediaStore'
 import { MediaFile } from '@/types/database'
@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FileUpload } from '@/components/media/FileUpload'
 import { MediaGrid } from '@/components/media/MediaGrid'
+import { MediaPreviewDialog } from '@/components/media/MediaPreviewDialog'
 import { useToast } from '@/hooks/use-toast'
 import { 
   Upload, 
@@ -56,6 +57,7 @@ export default function MediaPage() {
   const [showUpload, setShowUpload] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<MediaFile[]>([])
   const [selectionMode, setSelectionMode] = useState(false)
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -99,6 +101,44 @@ export default function MediaPage() {
       })
     }
   }
+
+  const handleFileSelect = useCallback((file: MediaFile) => {
+    const index = mediaFiles.findIndex(item => item.id === file.id)
+    const resolvedIndex = index >= 0 ? index : 0
+    setPreviewIndex(resolvedIndex)
+  }, [mediaFiles])
+
+  const closePreview = useCallback(() => {
+    setPreviewIndex(null)
+  }, [])
+
+  const goPrev = useCallback(() => {
+    setPreviewIndex(prev => (prev === null || prev <= 0) ? prev : prev - 1)
+  }, [])
+
+  const goNext = useCallback(() => {
+    setPreviewIndex(prev => {
+      if (prev === null) return prev
+      if (prev >= mediaFiles.length - 1) return prev
+      return prev + 1
+    })
+  }, [mediaFiles.length])
+
+  const previewFile = useMemo(() => {
+    if (previewIndex === null) return null
+    return mediaFiles[previewIndex] ?? null
+  }, [mediaFiles, previewIndex])
+
+  useEffect(() => {
+    if (previewIndex === null) return
+    if (mediaFiles.length === 0) {
+      setPreviewIndex(null)
+      return
+    }
+    if (previewIndex > mediaFiles.length - 1) {
+      setPreviewIndex(mediaFiles.length - 1)
+    }
+  }, [mediaFiles, previewIndex])
 
   const handleBatchDelete = async () => {
     if (selectedFiles.length === 0) return
@@ -251,6 +291,7 @@ export default function MediaPage() {
           <MediaGrid
             files={mediaFiles}
             onFileDelete={handleFileDelete}
+            onFileSelect={handleFileSelect}
             selectable={selectionMode}
             selectedFiles={selectedFiles}
             onSelectionChange={setSelectedFiles}
@@ -322,6 +363,19 @@ export default function MediaPage() {
             </Card>
           )}
         </div>
+        <MediaPreviewDialog
+          file={previewFile}
+          open={previewFile !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              closePreview()
+            }
+          }}
+          hasPrev={previewIndex !== null && previewIndex > 0}
+          hasNext={previewIndex !== null && previewIndex < mediaFiles.length - 1}
+          onPrev={goPrev}
+          onNext={goNext}
+        />
     </DashboardLayout>
   )
 }

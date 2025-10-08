@@ -96,14 +96,16 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
         .getPublicUrl(fileName)
 
       // 保存文件信息到数据库
+      const category = mediaUtils.getFileCategory(file.type)
+
       const mediaData: MediaFileCreate = {
         user_id: user.id,
         filename: file.name,
         file_path: fileName,
         file_url: publicUrl,
         file_size: file.size,
-        file_type: file.type.split('/')[0], // 'image', 'video', 'audio', etc.
-        mime_type: file.type,
+        file_type: category,
+        mime_type: file.type || 'application/octet-stream',
         ...metadata,
       }
 
@@ -420,5 +422,50 @@ export const mediaUtils = {
   // 获取文件扩展名
   getFileExtension: (filename: string): string => {
     return filename.split('.').pop()?.toLowerCase() || ''
+  },
+
+  formatDateTime: (isoString: string): string => {
+    try {
+      return new Date(isoString).toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      })
+    } catch {
+      return isoString
+    }
+  },
+
+  formatDuration: (seconds: number): string => {
+    if (!Number.isFinite(seconds)) return '未知'
+    const totalSeconds = Math.max(0, Math.floor(seconds))
+    const hrs = Math.floor(totalSeconds / 3600)
+    const mins = Math.floor((totalSeconds % 3600) / 60)
+    const secs = totalSeconds % 60
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    }
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+  },
+
+  // 根据 MIME 类型获取分类
+  getFileCategory: (mimeType: string | undefined): 'image' | 'video' | 'audio' | 'document' | 'other' => {
+    const value = (mimeType || '').toLowerCase()
+    if (value.startsWith('image/')) return 'image'
+    if (value.startsWith('video/')) return 'video'
+    if (value.startsWith('audio/')) return 'audio'
+    if (
+      value.includes('pdf') ||
+      value.includes('msword') ||
+      value.includes('officedocument') ||
+      value.includes('rtf') ||
+      value.includes('text/')
+    ) {
+      return 'document'
+    }
+    return 'other'
   },
 }

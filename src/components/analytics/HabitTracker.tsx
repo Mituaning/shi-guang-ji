@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -8,16 +8,14 @@ import { Progress } from '@/components/ui/progress';
 import { 
   Trophy, 
   Flame, 
-  Calendar,
   TrendingUp,
   Award,
   Target,
-  Star,
   CheckCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { habitTrackingService } from '@/services/habit';
-import { HabitTracking, Achievement } from '@/types/features';
+import { HabitTracking } from '@/types/features';
 
 interface HabitTrackerProps {
   userId: string;
@@ -39,11 +37,7 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
   const [showCelebration, setShowCelebration] = useState(false);
 
   // 加载习惯数据
-  useEffect(() => {
-    loadTrackingData();
-  }, [userId]);
-
-  const loadTrackingData = async () => {
+  const loadTrackingData = useCallback(async () => {
     const data = await habitTrackingService.getTrackingData(userId);
     const status = await habitTrackingService.getTodayStatus(userId);
     const progress = habitTrackingService.getAchievementProgress(data);
@@ -51,7 +45,11 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
     setTracking(data);
     setTodayStatus(status);
     setAchievementProgress(progress);
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    loadTrackingData();
+  }, [loadTrackingData]);
 
   // 模拟写入日记（实际使用时应该在真实写入后调用）
   const handleSimulateEntry = async () => {
@@ -259,8 +257,8 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
   };
 
   const renderStatistics = () => {
-    const emotions = Object.entries(tracking.statistics.emotionDistribution || {});
-    const maxEmotion = Math.max(...emotions.map(([_, count]) => count), 1);
+    const emotions = Object.entries(tracking.statistics.emotionDistribution || {}) as Array<[string, number]>;
+    const maxEmotion = emotions.length ? Math.max(...emotions.map(([, count]) => count), 1) : 1;
 
     return (
       <div className="space-y-6">
@@ -296,18 +294,18 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-7 gap-1">
-              {Array.from({ length: 30 }, (_, i) => {
+              {Array.from({ length: 30 }).map((_, index) => {
                 const date = new Date();
-                date.setDate(date.getDate() - (29 - i));
+                date.setDate(date.getDate() - (29 - index));
                 const hasEntry = Math.random() > 0.3; // 模拟数据
-                
+
                 return (
                   <div
-                    key={i}
+                    key={index}
                     className={`
                       aspect-square rounded
-                      ${hasEntry 
-                        ? 'bg-green-500' 
+                      ${hasEntry
+                        ? 'bg-green-500'
                         : 'bg-gray-200 dark:bg-gray-700'
                       }
                     `}

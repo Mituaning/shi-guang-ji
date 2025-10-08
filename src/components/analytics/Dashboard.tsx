@@ -1,32 +1,24 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { 
+import {
   TrendingUp,
-  TrendingDown,
   Activity,
   Calendar,
-  BarChart3,
-  PieChart,
   Brain,
   Heart,
   BookOpen,
   Camera,
   Music,
-  MapPin,
   Sun,
-  Moon,
   Cloud,
   CloudRain,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart as RePieChart,
@@ -36,19 +28,12 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
   Area,
-  AreaChart
+  AreaChart,
 } from 'recharts';
 import { motion } from 'framer-motion';
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, subDays, startOfMonth } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
+import { format } from 'date-fns';
 
 interface DashboardProps {
   userId: string;
@@ -58,22 +43,69 @@ interface DashboardProps {
   };
 }
 
+interface EmotionDatum {
+  name: string;
+  value: number;
+  percentage: number;
+}
+
+interface DailyEntry {
+  date: string;
+  fullDate: Date;
+  entries: number;
+  words: number;
+  mood: number;
+}
+
+interface TimeDistribution {
+  time: string;
+  hours: string;
+  count: number;
+}
+
+interface TagStat {
+  text: string;
+  value: number;
+}
+
+interface MediaStats {
+  photos: number;
+  audios: number;
+  videos: number;
+  drawings: number;
+}
+
+interface WeatherMoodStat {
+  weather: string;
+  avgMood: number;
+  count: number;
+}
+
+interface DashboardData {
+  emotionData: EmotionDatum[];
+  dailyData: DailyEntry[];
+  timeDistribution: TimeDistribution[];
+  tags: TagStat[];
+  mediaStats: MediaStats;
+  weatherMood: WeatherMoodStat[];
+}
+
 // 模拟数据生成
-const generateMockData = () => {
+const generateMockData = (): DashboardData => {
   // 情绪数据
   const emotions = ['快乐', '平静', '感恩', '忧伤', '焦虑', '兴奋'];
-  const emotionData = emotions.map(emotion => ({
+  const emotionData: EmotionDatum[] = emotions.map(emotion => ({
     name: emotion,
     value: Math.floor(Math.random() * 30) + 10,
     percentage: 0
   }));
-  const total = emotionData.reduce((sum, item) => sum + item.value, 0);
+  const totalEmotion = emotionData.reduce((sum, item) => sum + item.value, 0);
   emotionData.forEach(item => {
-    item.percentage = Math.round((item.value / total) * 100);
+    item.percentage = totalEmotion ? Math.round((item.value / totalEmotion) * 100) : 0;
   });
 
   // 每日写作趋势（最近30天）
-  const dailyData = Array.from({ length: 30 }, (_, i) => {
+  const dailyData: DailyEntry[] = Array.from({ length: 30 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (29 - i));
     return {
@@ -86,7 +118,7 @@ const generateMockData = () => {
   });
 
   // 写作时段分布
-  const timeDistribution = [
+  const timeDistribution: TimeDistribution[] = [
     { time: '凌晨', hours: '00-06', count: 5 },
     { time: '早晨', hours: '06-09', count: 25 },
     { time: '上午', hours: '09-12', count: 30 },
@@ -96,7 +128,7 @@ const generateMockData = () => {
   ];
 
   // 标签云数据
-  const tags = [
+  const tags: TagStat[] = [
     { text: '工作', value: 35 },
     { text: '生活', value: 30 },
     { text: '学习', value: 25 },
@@ -110,7 +142,7 @@ const generateMockData = () => {
   ];
 
   // 媒体统计
-  const mediaStats = {
+  const mediaStats: MediaStats = {
     photos: 156,
     audios: 23,
     videos: 8,
@@ -118,7 +150,7 @@ const generateMockData = () => {
   };
 
   // 天气心情关联
-  const weatherMood = [
+  const weatherMood: WeatherMoodStat[] = [
     { weather: '晴天', avgMood: 8.5, count: 45 },
     { weather: '多云', avgMood: 7.2, count: 30 },
     { weather: '雨天', avgMood: 6.8, count: 20 },
@@ -136,9 +168,11 @@ const generateMockData = () => {
 };
 
 export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'year'>('month');
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
   const [insights, setInsights] = useState<string[]>([]);
+
+  void userId;
+  void dateRange;
 
   useEffect(() => {
     // 加载数据
@@ -147,44 +181,42 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
     
     // 生成洞察
     generateInsights(mockData);
-  }, [selectedPeriod]);
+  }, []);
 
   // 生成智能洞察
-  const generateInsights = (data: any) => {
-    const newInsights = [];
-    
-    // 情绪洞察
-    const dominantEmotion = data.emotionData.reduce((max: any, item: any) => 
-      item.value > (max?.value || 0) ? item : max, null);
+  const generateInsights = (dashboardData: DashboardData) => {
+    const newInsights: string[] = [];
+
+    const dominantEmotion = dashboardData.emotionData.reduce<EmotionDatum | null>((max, item) =>
+      item.value > (max?.value ?? 0) ? item : max,
+    null);
     if (dominantEmotion) {
-      newInsights.push(`最近你的主要情绪是${dominantEmotion.name}，占比${dominantEmotion.percentage}%`);
+      newInsights.push(`近30天主导情绪是${dominantEmotion.name}，占比${dominantEmotion.percentage}%`);
     }
 
-    // 写作习惯洞察
-    const avgWords = Math.round(data.dailyData.reduce((sum: number, day: any) => 
-      sum + day.words, 0) / data.dailyData.length);
-    newInsights.push(`你平均每天写${avgWords}字，保持得不错！`);
+    const totalWords = dashboardData.dailyData.reduce((sum, day) => sum + day.words, 0);
+    const avgWords = dashboardData.dailyData.length ? Math.round(totalWords / dashboardData.dailyData.length) : 0;
+    newInsights.push(`平均每日写作${avgWords}字，坚持得很棒！`);
 
-    // 时间偏好洞察
-    const preferredTime = data.timeDistribution.reduce((max: any, item: any) => 
-      item.count > (max?.count || 0) ? item : max, null);
+    const preferredTime = dashboardData.timeDistribution.reduce<TimeDistribution | null>((max, item) =>
+      item.count > (max?.count ?? 0) ? item : max,
+    null);
     if (preferredTime) {
-      newInsights.push(`你最喜欢在${preferredTime.time}写日记`);
+      newInsights.push(`你最常在${preferredTime.time}记录日记`);
     }
 
-    // 连续写作洞察
     let maxStreak = 0;
     let currentStreak = 0;
-    data.dailyData.forEach((day: any) => {
+    dashboardData.dailyData.forEach(day => {
       if (day.entries > 0) {
-        currentStreak++;
+        currentStreak += 1;
         maxStreak = Math.max(maxStreak, currentStreak);
       } else {
         currentStreak = 0;
       }
     });
     if (maxStreak > 3) {
-      newInsights.push(`最近30天最长连续写作${maxStreak}天，继续加油！`);
+      newInsights.push(`近30天最长连续写作${maxStreak}天，继续保持节奏！`);
     }
 
     setInsights(newInsights);
@@ -195,7 +227,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
   }
 
   // 情绪配色
-  const emotionColors = {
+  const emotionColors: Record<string, string> = {
     '快乐': '#FFD93D',
     '平静': '#6BCF7E',
     '感恩': '#FF6B6B',
@@ -319,8 +351,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {data.emotionData.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={emotionColors[entry.name as keyof typeof emotionColors] || '#8884d8'} />
+                  {data.emotionData.map((entry: EmotionDatum, index: number) => (
+                    <Cell key={`cell-${index}`} fill={emotionColors[entry.name] ?? '#8884d8'} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -424,7 +456,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {data.tags.map((tag: any) => {
+            {data.tags.map((tag: TagStat) => {
               const size = tag.value > 25 ? 'lg' : tag.value > 15 ? 'default' : 'sm';
               const opacity = tag.value / 35; // 根据值调整透明度
               return (
@@ -454,7 +486,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {data.weatherMood.map((item: any) => {
+            {data.weatherMood.map((item: WeatherMoodStat) => {
               const WeatherIcon = 
                 item.weather === '晴天' ? Sun :
                 item.weather === '多云' ? Cloud :

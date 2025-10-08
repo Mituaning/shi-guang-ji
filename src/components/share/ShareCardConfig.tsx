@@ -149,7 +149,12 @@ export const ShareCardConfigPanel = memo<ShareCardConfigProps>(({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label htmlFor="template">模板</Label>
-            <Select value={config.template} onValueChange={(value) => updateConfig({ template: value as any })}>
+            <Select
+              value={config.template}
+              onValueChange={(value) =>
+                updateConfig({ template: value as ShareCardConfig['template'] })
+              }
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -166,7 +171,12 @@ export const ShareCardConfigPanel = memo<ShareCardConfigProps>(({
 
           <div>
             <Label htmlFor="fontSize">字体大小</Label>
-            <Select value={config.fontSize} onValueChange={(value) => updateConfig({ fontSize: value as any })}>
+            <Select
+              value={config.fontSize}
+              onValueChange={(value) =>
+                updateConfig({ fontSize: value as ShareCardConfig['fontSize'] })
+              }
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

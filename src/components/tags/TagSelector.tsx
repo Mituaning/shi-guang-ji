@@ -5,13 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
-import { 
-  Plus, 
-  X, 
-  Hash, 
-  Check,
-  Palette
-} from 'lucide-react'
+import { Plus, X, Hash, Check } from 'lucide-react'
 import { useTagStore, Tag, TAG_COLORS, tagUtils } from '@/stores/tagStore'
 import { useAuthStore } from '@/stores/authStore'
 import { cn } from '@/lib/utils'
@@ -39,7 +33,7 @@ export function TagSelector({
   const [newTagColor, setNewTagColor] = useState(TAG_COLORS[0])
   
   const { user } = useAuthStore()
-  const { tags, createTag, getTags, searchTags } = useTagStore()
+  const { tags, createTag, searchTags } = useTagStore()
 
   // 搜索标签
   const filteredTags = searchValue ? searchTags(searchValue) : tags
@@ -162,7 +156,7 @@ export function TagSelector({
                   canCreateNewTag ? (
                     <div className="p-4 space-y-3">
                       <p className="text-sm text-muted-foreground">
-                        未找到标签 "{searchValue}"
+                        未找到标签 “${searchValue}”
                       </p>
                       
                       {/* 颜色选择器 */}
@@ -192,7 +186,7 @@ export function TagSelector({
                         size="sm"
                       >
                         <Plus className="mr-2 h-3 w-3" />
-                        {isCreating ? '创建中...' : `创建标签 "${searchValue}"`}
+                        {isCreating ? '创建中...' : `创建标签 “${searchValue}”`}
                       </Button>
                     </div>
                   ) : (

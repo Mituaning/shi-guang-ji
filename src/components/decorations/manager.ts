@@ -2,11 +2,15 @@ import { useEffect } from 'react'
 
 export type DecorationInitializer = (container: HTMLElement) => void | (() => void)
 
-export function useDecorationManager(ref: React.RefObject<HTMLDivElement>, initializers: DecorationInitializer[]) {
+export function useDecorationManager(
+  ref: React.RefObject<HTMLDivElement>,
+  initializers: DecorationInitializer[],
+) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const cleanups: Array<(() => void) | void> = []
+
+    const cleanups: Array<ReturnType<DecorationInitializer>> = []
     for (const init of initializers) {
       try {
         const c = init(el)
@@ -18,10 +22,11 @@ export function useDecorationManager(ref: React.RefObject<HTMLDivElement>, initi
       }
     }
     return () => {
-      for (const c of cleanups.reverse()) {
+      for (let index = cleanups.length - 1; index >= 0; index -= 1) {
+        const cleanup = cleanups[index]
         try {
-          if (typeof c === 'function') {
-            c()
+          if (typeof cleanup === 'function') {
+            cleanup()
           }
         } catch {}
 
@@ -29,6 +34,6 @@ export function useDecorationManager(ref: React.RefObject<HTMLDivElement>, initi
       // 最后清空容器，防御性处理
       el.innerHTML = ''
     }
-  }, [ref, ...initializers])
+  }, [initializers, ref])
 }
 

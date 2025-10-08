@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
-import { Upload, X, File, Image, Video, Music } from 'lucide-react'
+import { Upload, X, File, Image as ImageIcon, Video, Music } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { MediaFile } from '@/types/database'
 
@@ -164,7 +164,7 @@ export function FileUpload({
   }
 
   const getFileIcon = (file: File) => {
-    if (file.type.startsWith('image/')) return <Image className="h-4 w-4" />
+    if (file.type.startsWith('image/')) return <ImageIcon className="h-4 w-4" />
     if (file.type.startsWith('video/')) return <Video className="h-4 w-4" />
     if (file.type.startsWith('audio/')) return <Music className="h-4 w-4" />
     return <File className="h-4 w-4" />

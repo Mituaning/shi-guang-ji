@@ -15,7 +15,7 @@ import { useAnalyticsStore, analyticsUtils } from '@/stores/analyticsStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useCheckInStore } from '@/stores/checkInStore'
 import { useMediaStore } from '@/stores/mediaStore'
-import { TimeRange } from '@/lib/analytics'
+import { TimeRange, BasicStats } from '@/lib/analytics'
 import { 
   TrendChart, 
   ActivityAreaChart, 
@@ -108,7 +108,12 @@ export function StatsDashboard({ className }: StatsDashboardProps) {
           </Select>
 
           {/* 视图切换 */}
-          <Tabs value={activeView} onValueChange={(value) => setActiveView(value as any)}>
+          <Tabs
+            value={activeView}
+            onValueChange={(value) =>
+              setActiveView(value as 'overview' | 'trends' | 'achievements')
+            }
+          >
             <TabsList>
               <TabsTrigger value="overview" className="flex items-center space-x-1">
                 <BarChart3 className="h-4 w-4" />
@@ -315,7 +320,7 @@ function StatCard({ title, value, unit, icon, change, color, className }: StatCa
 
 // 概览统计卡片
 interface OverviewStatsCardProps {
-  basicStats: any
+  basicStats: BasicStats
   className?: string
 }
 

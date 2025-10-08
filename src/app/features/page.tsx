@@ -1,22 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, type ComponentType } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import dynamic from 'next/dynamic';
-import { 
-  Sparkles, 
-  Lock, 
-  Mic, 
+import {
+  Sparkles,
+  Lock,
   Camera,
   BarChart,
   Clock,
   Map,
   Share,
   Palette,
-  Settings
 } from 'lucide-react';
 
 // 动态导入组件（避免初始加载过大）
@@ -53,14 +51,14 @@ const ShareCardGenerator = dynamic(() => import('@/components/share/ShareCardGen
 });
 
 // 功能卡片组件
-const FeatureCard = ({ 
-  icon: Icon, 
-  title, 
-  description, 
-  status, 
-  onClick 
+const FeatureCard = ({
+  icon: Icon,
+  title,
+  description,
+  status,
+  onClick,
 }: {
-  icon: any;
+  icon: ComponentType<{ className?: string }>;
   title: string;
   description: string;
   status: 'completed' | 'in-progress' | 'planned';
@@ -109,7 +107,7 @@ type FeatureItem = {
 
 type FeatureCategory = {
   category: string;
-  icon: any;
+  icon: ComponentType<{ className?: string }>;
   items: FeatureItem[];
 };
 

@@ -15,7 +15,7 @@ import {
   DropdownMenuSubContent
 } from '@/components/ui/dropdown-menu';
 import { useThemeStore } from '@/stores/themeStore';
-import { themes, themeCategories } from '@/lib/themes';
+import { themeCategories } from '@/lib/themes';
 
 interface ThemeSwitcherProps {
   variant?: 'button' | 'icon';
@@ -26,10 +26,8 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
   variant = 'icon',
   showLabel = false
 }) => {
-  const { currentThemeId, setTheme, getAllThemes, getThemesByCategory, currentTheme } = useThemeStore();
+  const { currentThemeId, setTheme, getThemesByCategory, currentTheme } = useThemeStore();
   const [open, setOpen] = useState(false);
-
-  const allThemes = getAllThemes();
   const isDark = currentTheme.category === 'dark';
 
   const handleThemeSelect = (themeId: string) => {

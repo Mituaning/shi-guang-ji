@@ -11,6 +11,8 @@ import { ColorPicker } from './ColorPicker';
 import { useThemeStore } from '@/stores/themeStore';
 import { Theme } from '@/lib/themes';
 
+type ThemeCategory = Theme['category']
+
 interface ThemeCreatorProps {
   baseTheme?: Theme;
   onSave?: (theme: Theme) => void;
@@ -26,7 +28,7 @@ export const ThemeCreator: React.FC<ThemeCreatorProps> = ({
   
   const [themeName, setThemeName] = useState(baseTheme?.displayName || '我的主题');
   const [themeDescription, setThemeDescription] = useState(baseTheme?.description || '自定义主题');
-  const [themeCategory, setThemeCategory] = useState<'light' | 'dark' | 'colorful' | 'nature' | 'elegant'>(
+  const [themeCategory, setThemeCategory] = useState<ThemeCategory>(
     baseTheme?.category || 'colorful'
   );
 
@@ -60,21 +62,26 @@ export const ThemeCreator: React.FC<ThemeCreatorProps> = ({
 
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
-    let h, s, l;
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
 
-    l = (max + min) / 2;
-
-    if (max === min) {
-      h = s = 0;
-    } else {
+    if (max !== min) {
       const d = max - min;
       s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
 
       switch (max) {
-        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-        case g: h = (b - r) / d + 2; break;
-        case b: h = (r - g) / d + 4; break;
-        default: h = 0;
+        case r:
+          h = (g - b) / d + (g < b ? 6 : 0);
+          break;
+        case g:
+          h = (b - r) / d + 2;
+          break;
+        case b:
+          h = (r - g) / d + 4;
+          break;
+        default:
+          h = 0;
       }
 
       h /= 6;
@@ -83,7 +90,7 @@ export const ThemeCreator: React.FC<ThemeCreatorProps> = ({
     return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
   };
 
-  const handleColorChange = (colorKey: string, hexColor: string) => {
+  const handleColorChange = (colorKey: keyof typeof colors, hexColor: string) => {
     const hslColor = hexToHsl(hexColor);
     setHexColors(prev => ({ ...prev, [colorKey]: hexColor }));
     setColors(prev => ({ ...prev, [colorKey]: hslColor }));
@@ -204,14 +211,7 @@ export const ThemeCreator: React.FC<ThemeCreatorProps> = ({
   };
 
   const handlePreview = () => {
-    if (previewMode) {
-      setPreviewMode(false);
-      // 恢复之前的主题
-    } else {
-      const theme = createTheme();
-      setTheme(''); // 临时应用预览主题
-      setPreviewMode(true);
-    }
+    setPreviewMode(prev => !prev);
   };
 
   return (
@@ -238,7 +238,7 @@ export const ThemeCreator: React.FC<ThemeCreatorProps> = ({
             
             <div className="space-y-2">
               <Label htmlFor="theme-category">主题分类</Label>
-              <Select value={themeCategory} onValueChange={(value: any) => setThemeCategory(value)}>
+              <Select value={themeCategory} onValueChange={(value: ThemeCategory) => setThemeCategory(value)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

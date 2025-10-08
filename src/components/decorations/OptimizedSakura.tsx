@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect, useCallback, memo } from 'react';
+import React, { useRef, useEffect, useMemo, memo } from 'react';
 
 interface OptimizedSakuraProps {
   enabled?: boolean;
@@ -309,18 +309,27 @@ export const OptimizedSakura = memo<OptimizedSakuraProps>(({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<SakuraAnimationEngine | null>(null);
 
-  const config = {
-    enabled,
-    density: Math.min(Math.max(density, 10), 150),
-    speed: Math.min(Math.max(speed, 0.5), 2),
-    butterfliesEnabled,
-    butterfliesCount: Math.min(Math.max(butterfliesCount, 1), 10)
-  };
+  const config = useMemo(
+    () => ({
+      enabled,
+      density: Math.min(Math.max(density, 10), 150),
+      speed: Math.min(Math.max(speed, 0.5), 2),
+      butterfliesEnabled,
+      butterfliesCount: Math.min(Math.max(butterfliesCount, 1), 10)
+    }),
+    [butterfliesCount, butterfliesEnabled, density, enabled, speed]
+  );
+
+  const configRef = useRef(config);
+
+  useEffect(() => {
+    configRef.current = config;
+  }, [config]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    engineRef.current = new SakuraAnimationEngine(canvasRef.current, config);
+    engineRef.current = new SakuraAnimationEngine(canvasRef.current, configRef.current);
 
     return () => {
       engineRef.current?.destroy();
@@ -329,7 +338,7 @@ export const OptimizedSakura = memo<OptimizedSakuraProps>(({
 
   useEffect(() => {
     engineRef.current?.updateConfig(config);
-  }, [enabled, density, speed, butterfliesEnabled, butterfliesCount]);
+  }, [config]);
 
   return (
     <canvas

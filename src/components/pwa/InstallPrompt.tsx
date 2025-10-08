@@ -18,6 +18,9 @@ declare global {
   interface WindowEventMap {
     beforeinstallprompt: BeforeInstallPromptEvent
   }
+  interface Navigator {
+    standalone?: boolean
+  }
 }
 
 export function InstallPrompt() {
@@ -147,7 +150,7 @@ export function useIsInstalled() {
       // 检查显示模式
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches
       // 检查iOS Safari添加到主屏幕
-      const isIOSInstalled = (window.navigator as any)?.standalone === true
+      const isIOSInstalled = window.navigator.standalone === true
       // 检查Chrome添加到主屏幕
       const isAndroidInstalled = document.referrer.includes('android-app://')
       

@@ -16,7 +16,16 @@ interface SakuraProps {
 
 
 
-export const Sakura: React.FC<SakuraProps> = ({ enabled = true, density = 30, zIndex = 10, speed = 1, butterfliesEnabled = false, butterfliesCount = 2, starlightEnabled = false, starlightDensity = 20 }) => {
+export const Sakura: React.FC<SakuraProps> = ({
+  enabled = true,
+  density = 30,
+  zIndex = 10,
+  speed = 1,
+  butterfliesEnabled = false,
+  butterfliesCount = 2,
+  starlightEnabled = false,
+  starlightDensity = 20,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useSakuraDOM(containerRef, {
@@ -40,7 +49,7 @@ export const Sakura: React.FC<SakuraProps> = ({ enabled = true, density = 30, zI
         bottom: 0,
         pointerEvents: 'none',
         overflow: 'hidden',
-        zIndex: 9999, // 确保樱花在最顶层
+        zIndex,
       }}
     />
   );

@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { 
   Sparkles, 
@@ -13,6 +12,40 @@ import {
   RefreshCw 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+type RecognitionAlternative = {
+  transcript: string;
+};
+
+type RecognitionResult = {
+  length: number;
+  [index: number]: RecognitionAlternative;
+};
+
+type RecognitionEvent = {
+  results: ArrayLike<RecognitionResult>;
+};
+
+type RecognitionErrorEvent = {
+  error: string;
+};
+
+interface RecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: RecognitionEvent) => void) | null;
+  onerror: ((event: RecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+}
+
+type RecognitionConstructor = new () => RecognitionInstance;
+
+type ExtendedWindow = Window & {
+  webkitSpeechRecognition?: RecognitionConstructor;
+};
 
 interface AIWritingAssistantProps {
   content: string;
@@ -32,7 +65,9 @@ const mockAIService = {
       "生活就像一本书，每一页都记录着独特的故事...",
       "或许这就是成长的意义，在经历中学会珍惜..."
     ];
-    return continuations[Math.floor(Math.random() * continuations.length)];
+    const seed = text.trim().length || Date.now();
+    const index = seed % continuations.length;
+    return continuations[index];
   },
 
   // 改写建议
@@ -69,9 +104,8 @@ const mockAIService = {
   generateTags: async (text: string): Promise<string[]> => {
     await new Promise(resolve => setTimeout(resolve, 600));
     const allTags = ['日常', '工作', '学习', '旅行', '美食', '运动', '阅读', '思考', '家庭', '朋友'];
-    const selectedTags = allTags
-      .filter(() => Math.random() > 0.6)
-      .slice(0, 3);
+    const hash = text.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const selectedTags = allTags.filter((_, idx) => (hash + idx) % 3 === 0).slice(0, 3);
     return selectedTags.length > 0 ? selectedTags : ['日常'];
   },
 
@@ -104,7 +138,7 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
   const [generatedTags, setGeneratedTags] = useState<string[]>([]);
   const [dailyPrompt, setDailyPrompt] = useState<string>('');
   const [showFeatures, setShowFeatures] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionInstance | null>(null);
 
   // 续写功能
   const handleContinuation = useCallback(async () => {
@@ -186,7 +220,10 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
 
   // 语音输入
   const handleVoiceInput = useCallback(() => {
-    if (!('webkitSpeechRecognition' in window)) {
+    const speechWindow = window as ExtendedWindow;
+    const RecognitionClass = speechWindow.webkitSpeechRecognition;
+
+    if (!RecognitionClass) {
       alert('您的浏览器不支持语音识别功能');
       return;
     }
@@ -197,20 +234,20 @@ export const AIWritingAssistant: React.FC<AIWritingAssistantProps> = ({
       return;
     }
 
-    const recognition = new (window as any).webkitSpeechRecognition();
+    const recognition = new RecognitionClass();
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'zh-CN';
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: RecognitionEvent) => {
       const transcript = Array.from(event.results)
-        .map((result: any) => result[0].transcript)
+        .map(result => result[0].transcript)
         .join('');
-      
+
       onContentChange(content + transcript);
     };
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: RecognitionErrorEvent) => {
       console.error('语音识别错误:', event.error);
       recognitionRef.current = null;
     };

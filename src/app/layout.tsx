@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { SimpleAuthProvider } from "@/components/auth/SimpleAuthProvider"
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import { GlobalLoadingIndicator } from "@/components/common/GlobalLoadingIndicator";
+import { GlobalErrorNotifier } from "@/components/common/GlobalErrorNotifier";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { OptimizedDecorationsProvider } from "@/components/decorations/OptimizedDecorationsProvider";
@@ -87,6 +89,8 @@ export default function RootLayout({
           <PerformanceProvider>
             <ThemeProvider>
               <SimpleAuthProvider>
+                <GlobalLoadingIndicator />
+                <GlobalErrorNotifier />
                 <div className="app-gradient-bg min-h-screen relative">
                   {/* 氛围装饰效果（统一管理，可在主题设置中开关与调节） */}
                   <OptimizedDecorationsProvider />

@@ -16,6 +16,7 @@ import {
   Camera,
   User,
   Heart,
+  Sparkles,
 } from 'lucide-react'
 
 const navigation = [
@@ -38,6 +39,11 @@ const navigation = [
     name: '媒体库',
     href: '/media',
     icon: Camera,
+  },
+  {
+    name: '创意空间',
+    href: '/creative-space',
+    icon: Sparkles,
   },
   {
     name: '个人资料',
@@ -80,16 +86,13 @@ export function Sidebar({ className }: SidebarProps) {
               拾光集
             </h2>
             <div className="space-y-1">
-              {navigation.map((item) => {
+              {navigation.map(item => {
                 const isActive = pathname === item.href
                 return (
                   <Button
                     key={item.href}
                     variant={isActive ? 'secondary' : 'ghost'}
-                    className={cn(
-                      'w-full justify-start',
-                      isActive && 'bg-secondary'
-                    )}
+                    className={cn('w-full justify-start', isActive && 'bg-secondary')}
                     asChild
                   >
                     <Link href={item.href}>
@@ -102,7 +105,7 @@ export function Sidebar({ className }: SidebarProps) {
             </div>
           </div>
         </div>
-        
+
         {/* Quick stats or info section */}
         <div className="px-3 py-2">
           <div className="space-y-1">
@@ -112,7 +115,7 @@ export function Sidebar({ className }: SidebarProps) {
             <div className="space-y-2 px-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">本月打卡</span>
-                <span className="font-medium">{monthlyCheckIns} 天</span>
+                <span className="font-medium">{monthlyCheckIns} 次</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">日记数量</span>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Video, Circle, Square, Pause, Play, Download, Settings, Maximize, Camera, Mic, MicOff } from 'lucide-react';
+import { Circle, Square, Pause, Play, Download, Settings, Maximize, Camera, Mic, MicOff } from 'lucide-react';
 import { videoService } from '@/services/video';
 import type { RecordingState, VideoMetadata } from '@/services/video';
 
@@ -16,7 +16,6 @@ export default function VideoRecorder({ onSave, maxDuration = 300, quality = 'me
   const [duration, setDuration] = useState(0);
   const [videoBlob, setVideoBlob] = useState<Blob | null>(null);
   const [metadata, setMetadata] = useState<VideoMetadata | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [camera, setCamera] = useState<'user' | 'environment'>('user');
   const [showSettings, setShowSettings] = useState(false);
@@ -142,10 +141,8 @@ export default function VideoRecorder({ onSave, maxDuration = 300, quality = 'me
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       containerRef.current?.requestFullscreen();
-      setIsFullscreen(true);
     } else {
       document.exitFullscreen();
-      setIsFullscreen(false);
     }
   }, []);
 

@@ -1,75 +1,81 @@
-'use client';
+'use client'
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { 
-  Download,
-  Share2,
-  Filter
-} from 'lucide-react';
-import { DashboardStats } from './DashboardStats';
-import { DashboardCharts } from './DashboardCharts';
-import { DashboardInsights } from './DashboardInsights';
+import { useCallback, useMemo, useState } from 'react'
+import { Download, Filter, Share2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { DashboardStats } from './DashboardStats'
+import { DashboardCharts } from './DashboardCharts'
+import { DashboardInsights } from './DashboardInsights'
 
 interface DashboardProps {
-  userId: string;
+  userId: string
   dateRange?: {
-    start: Date;
-    end: Date;
-  };
+    start: Date
+    end: Date
+  }
 }
+
+type EmotionStat = { name: string; value: number; percentage: number }
+type DailyDataPoint = { date: string; entries: number; mood: number; words: number }
+type TimeDistribution = { time: string; count: number }
+type TagStat = { name: string; count: number }
+type WeatherMood = { weather: string; avgMood: number; count: number }
 
 interface DashboardData {
-  emotionData: Array<{ name: string; value: number; percentage: number }>;
-  dailyData: Array<{ date: string; entries: number; mood: number; words: number }>;
-  timeDistribution: Array<{ time: string; count: number }>;
-  tags: Array<{ name: string; count: number }>;
+  emotionData: EmotionStat[]
+  dailyData: DailyDataPoint[]
+  timeDistribution: TimeDistribution[]
+  tags: TagStat[]
   mediaStats: {
-    photos: number;
-    videos: number;
-    audio: number;
-  };
-  weatherMood: Array<{ weather: string; avgMood: number; count: number }>;
+    photos: number
+    videos: number
+    audio: number
+  }
+  weatherMood: WeatherMood[]
 }
 
-// 生成模拟数据的 hook
-const useDashboardData = (userId: string, selectedPeriod: string) => {
+const PERIOD_OPTIONS = ['week', 'month', 'year'] as const
+type PeriodOption = (typeof PERIOD_OPTIONS)[number]
+
+type TabOption = 'overview' | 'charts' | 'insights'
+
+const useDashboardData = (userId: string, selectedPeriod: PeriodOption): DashboardData => {
   return useMemo(() => {
-    // 情绪数据
-    const emotionData = [
+    const rangeDays = selectedPeriod === 'week' ? 7 : selectedPeriod === 'month' ? 30 : 90
+    const userOffset = userId.length % 7
+
+    const emotionData: EmotionStat[] = [
       { name: '开心', value: 45, percentage: 35 },
       { name: '平静', value: 30, percentage: 25 },
       { name: '兴奋', value: 25, percentage: 20 },
       { name: '焦虑', value: 15, percentage: 12 },
       { name: '悲伤', value: 8, percentage: 6 },
-      { name: '愤怒', value: 2, percentage: 2 }
-    ];
+      { name: '愤怒', value: 2, percentage: 2 },
+    ]
 
-    // 每日数据
-    const dailyData = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date();
-      date.setDate(date.getDate() - (29 - i));
+    const dailyData: DailyDataPoint[] = Array.from({ length: rangeDays }, (_, index) => {
+      const date = new Date()
+      date.setDate(date.getDate() - (rangeDays - 1 - index))
+
       return {
         date: date.toISOString().split('T')[0],
-        entries: Math.floor(Math.random() * 3) + 1,
-        mood: Math.floor(Math.random() * 4) + 6,
-        words: Math.floor(Math.random() * 400) + 100
-      };
-    });
+        entries: Math.floor((index + userOffset) % 3) + 1,
+        mood: Math.min(10, Math.floor((index + userOffset) % 5) + 6),
+        words: Math.floor(Math.random() * 400) + 100,
+      }
+    })
 
-    // 时间分布
-    const timeDistribution = [
-      { time: '早晨', count: 25 },
-      { time: '上午', count: 15 },
-      { time: '下午', count: 20 },
-      { time: '傍晚', count: 35 },
-      { time: '夜晚', count: 30 }
-    ];
+    const timeDistribution: TimeDistribution[] = [
+      { time: '早晨', count: 20 + userOffset },
+      { time: '上午', count: 14 + ((userOffset + 2) % 5) },
+      { time: '下午', count: 18 + ((userOffset + 3) % 7) },
+      { time: '傍晚', count: 32 + ((userOffset + 1) % 6) },
+      { time: '夜晚', count: 28 + ((userOffset + 4) % 6) },
+    ]
 
-    // 标签数据
-    const tags = [
+    const tags: TagStat[] = [
       { name: '工作', count: 45 },
       { name: '生活', count: 38 },
       { name: '学习', count: 32 },
@@ -77,23 +83,21 @@ const useDashboardData = (userId: string, selectedPeriod: string) => {
       { name: '健康', count: 25 },
       { name: '家庭', count: 22 },
       { name: '朋友', count: 18 },
-      { name: '爱好', count: 15 }
-    ];
+      { name: '爱好', count: 15 },
+    ]
 
-    // 媒体统计
     const mediaStats = {
-      photos: 156,
-      videos: 23,
-      audio: 8
-    };
+      photos: 140 + userOffset * 3,
+      videos: 20 + userOffset,
+      audio: 6 + Math.floor(userOffset / 2),
+    }
 
-    // 天气心情关联
-    const weatherMood = [
+    const weatherMood: WeatherMood[] = [
       { weather: '晴天', avgMood: 8.5, count: 45 },
       { weather: '多云', avgMood: 7.2, count: 30 },
       { weather: '雨天', avgMood: 6.8, count: 20 },
-      { weather: '雪天', avgMood: 8.0, count: 5 }
-    ];
+      { weather: '雪天', avgMood: 8, count: 5 },
+    ]
 
     return {
       emotionData,
@@ -101,25 +105,24 @@ const useDashboardData = (userId: string, selectedPeriod: string) => {
       timeDistribution,
       tags,
       mediaStats,
-      weatherMood
-    };
-  }, [userId, selectedPeriod]);
-};
+      weatherMood,
+    }
+  }, [selectedPeriod, userId])
+}
 
-// 统计数据计算 hook
 const useStatsData = (data: DashboardData) => {
   return useMemo(() => {
-    const totalEntries = data.dailyData.reduce((sum, day) => sum + day.entries, 0);
-    const avgMood = data.dailyData.reduce((sum, day) => sum + day.mood, 0) / data.dailyData.length;
-    const totalPhotos = data.mediaStats.photos;
-    
-    // 计算连续天数
-    let streakDays = 0;
-    for (let i = data.dailyData.length - 1; i >= 0; i--) {
-      if (data.dailyData[i].entries > 0) {
-        streakDays++;
+    const totalEntries = data.dailyData.reduce((sum, day) => sum + day.entries, 0)
+    const avgMood =
+      data.dailyData.reduce((sum, day) => sum + day.mood, 0) / data.dailyData.length
+    const totalPhotos = data.mediaStats.photos
+
+    let streakDays = 0
+    for (let index = data.dailyData.length - 1; index >= 0; index -= 1) {
+      if (data.dailyData[index].entries > 0) {
+        streakDays += 1
       } else {
-        break;
+        break
       }
     }
 
@@ -128,68 +131,85 @@ const useStatsData = (data: DashboardData) => {
       avgMood: Math.round(avgMood * 10) / 10,
       totalPhotos,
       streakDays,
-      monthlyGrowth: 12, // 模拟数据
-      completionRate: 85 // 模拟数据
-    };
-  }, [data]);
-};
+      monthlyGrowth: 12,
+      completionRate: 85,
+    }
+  }, [data])
+}
 
-export const OptimizedDashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'year'>('month');
-  const [activeTab, setActiveTab] = useState('overview');
+export const OptimizedDashboard = ({ userId }: DashboardProps) => {
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodOption>('month')
+  const [activeTab, setActiveTab] = useState<TabOption>('overview')
 
-  // 使用优化的数据获取
-  const dashboardData = useDashboardData(userId, selectedPeriod);
-  const statsData = useStatsData(dashboardData);
+  const dashboardData = useDashboardData(userId, selectedPeriod)
+  const statsData = useStatsData(dashboardData)
 
-  // 导出数据处理
   const handleExportData = useCallback(() => {
     const dataToExport = {
       period: selectedPeriod,
       exportDate: new Date().toISOString(),
       stats: statsData,
-      data: dashboardData
-    };
-    
-    const blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
-      type: 'application/json'
-    });
-    
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `dashboard-data-${selectedPeriod}-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, [selectedPeriod, statsData, dashboardData]);
+      data: dashboardData,
+    }
 
-  // 分享数据处理
+    const blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
+      type: 'application/json',
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `dashboard-data-${selectedPeriod}-${new Date()
+      .toISOString()
+      .split('T')[0]}.json`
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    URL.revokeObjectURL(url)
+  }, [dashboardData, selectedPeriod, statsData])
+
   const handleShareData = useCallback(async () => {
+    const periodLabel =
+      selectedPeriod === 'week' ? '一周' : selectedPeriod === 'month' ? '一个月' : '一年'
+
     if (navigator.share) {
       try {
         await navigator.share({
           title: '我的日记数据分析',
-          text: `我在过去${selectedPeriod === 'week' ? '一周' : selectedPeriod === 'month' ? '一个月' : '一年'}写了${statsData.totalEntries}篇日记，平均心情指数${statsData.avgMood}/10`,
-          url: window.location.href
-        });
+          text: `我在过去${periodLabel}写了${statsData.totalEntries}篇日记，平均心情指数${statsData.avgMood}/10`,
+          url: window.location.href,
+        })
       } catch (error) {
-        console.log('分享失败:', error);
+        console.log('分享失败:', error)
       }
-    } else {
-      // 降级到复制链接
-      navigator.clipboard.writeText(window.location.href);
-      alert('链接已复制到剪贴板');
+      return
     }
-  }, [selectedPeriod, statsData]);
+
+    if ('clipboard' in navigator && navigator.clipboard) {
+      await navigator.clipboard.writeText(window.location.href)
+      alert('链接已复制到剪贴板')
+    } else {
+      alert('当前浏览器不支持自动复制，请手动复制链接')
+    }
+  }, [selectedPeriod, statsData])
+
+  const handlePeriodChange = useCallback((value: string) => {
+    if (PERIOD_OPTIONS.includes(value as PeriodOption)) {
+      setSelectedPeriod(value as PeriodOption)
+    }
+  }, [])
+
+  const handleTabChange = useCallback((value: string) => {
+    setActiveTab(value as TabOption)
+  }, [])
 
   return (
     <div className="space-y-6">
-      {/* 顶部控制栏 */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
-          <Select value={selectedPeriod} onValueChange={(value: any) => setSelectedPeriod(value)}>
+          <Select value={selectedPeriod} onValueChange={handlePeriodChange}>
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
@@ -199,30 +219,28 @@ export const OptimizedDashboard: React.FC<DashboardProps> = ({ userId, dateRange
               <SelectItem value="year">本年</SelectItem>
             </SelectContent>
           </Select>
-          
+
           <Button variant="outline" size="sm">
-            <Filter className="w-4 h-4 mr-2" />
+            <Filter className="mr-2 h-4 w-4" />
             筛选
           </Button>
         </div>
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleExportData}>
-            <Download className="w-4 h-4 mr-2" />
+            <Download className="mr-2 h-4 w-4" />
             导出
           </Button>
           <Button variant="outline" size="sm" onClick={handleShareData}>
-            <Share2 className="w-4 h-4 mr-2" />
+            <Share2 className="mr-2 h-4 w-4" />
             分享
           </Button>
         </div>
       </div>
 
-      {/* 统计卡片 */}
       <DashboardStats data={statsData} />
 
-      {/* 标签页内容 */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="overview">概览</TabsTrigger>
           <TabsTrigger value="charts">图表</TabsTrigger>
@@ -230,7 +248,7 @@ export const OptimizedDashboard: React.FC<DashboardProps> = ({ userId, dateRange
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
-          <DashboardCharts 
+          <DashboardCharts
             emotionData={dashboardData.emotionData}
             dailyData={dashboardData.dailyData}
             timeDistribution={dashboardData.timeDistribution}
@@ -238,7 +256,7 @@ export const OptimizedDashboard: React.FC<DashboardProps> = ({ userId, dateRange
         </TabsContent>
 
         <TabsContent value="charts" className="space-y-6">
-          <DashboardCharts 
+          <DashboardCharts
             emotionData={dashboardData.emotionData}
             dailyData={dashboardData.dailyData}
             timeDistribution={dashboardData.timeDistribution}
@@ -250,7 +268,7 @@ export const OptimizedDashboard: React.FC<DashboardProps> = ({ userId, dateRange
         </TabsContent>
       </Tabs>
     </div>
-  );
-};
+  )
+}
 
-export default OptimizedDashboard;
+export default OptimizedDashboard

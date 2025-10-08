@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,6 +25,9 @@ import { useMediaStore } from '@/stores/mediaStore'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
+import type { Diary, CheckIn, MediaFile as DatabaseMediaFile } from '@/types/database'
+
+type MediaSearchRecord = DatabaseMediaFile & { description?: string }
 
 interface GlobalSearchProps {
   className?: string
@@ -59,6 +62,7 @@ export function GlobalSearch({
   const { checkIns } = useCheckInStore()
   const { diaries } = useDiaryStore()
   const { mediaFiles } = useMediaStore()
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   // 处理搜索
   const handleSearch = (searchQuery: string) => {
@@ -79,13 +83,16 @@ export function GlobalSearch({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     setQuery(value)
-    
-    // 实时搜索（防抖）
+
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+      searchTimeoutRef.current = null
+    }
+
     if (value.trim()) {
-      const timeoutId = setTimeout(() => {
+      searchTimeoutRef.current = setTimeout(() => {
         handleSearch(value)
       }, 300)
-      return () => clearTimeout(timeoutId)
     } else {
       setShowResults(false)
       clearSearch()
@@ -135,6 +142,14 @@ export function GlobalSearch({
     setShowResults(false)
     inputRef.current?.focus()
   }
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current)
+      }
+    }
+  }, [])
 
   // 获取结果摘要
   const resultSummary = searchUtils.getResultSummary(results)
@@ -220,7 +235,7 @@ export function GlobalSearch({
 
                     {/* 搜索结果列表 */}
                     <div className="max-h-64 overflow-y-auto">
-                      {results.slice(0, 8).map((result, index) => (
+                      {results.slice(0, 8).map(result => (
                         <SearchResultItem
                           key={`${result.type}-${result.item.id}`}
                           result={result}
@@ -261,9 +276,9 @@ export function GlobalSearch({
                   <span className="text-sm font-medium text-muted-foreground">最近搜索</span>
                 </div>
                 <div className="space-y-1">
-                  {recentSearches.map((historyQuery, index) => (
+                  {recentSearches.map(historyQuery => (
                     <button
-                      key={index}
+                      key={historyQuery}
                       onClick={() => handleHistoryClick(historyQuery)}
                       className="flex items-center w-full px-2 py-1.5 text-sm text-left rounded hover:bg-muted/50 transition-colors"
                     >
@@ -305,6 +320,18 @@ interface SearchResultItemProps {
 }
 
 function SearchResultItem({ result, onClick }: SearchResultItemProps) {
+  const isDiaryItem = (item: SearchResult['item']): item is Diary => {
+    return 'content' in item && 'title' in item
+  }
+
+  const isCheckInItem = (item: SearchResult['item']): item is CheckIn => {
+    return 'mood' in item
+  }
+
+  const isMediaItem = (item: SearchResult['item']): item is MediaSearchRecord => {
+    return 'filename' in item
+  }
+
   const getIcon = () => {
     switch (result.type) {
       case 'diary':
@@ -321,11 +348,20 @@ function SearchResultItem({ result, onClick }: SearchResultItemProps) {
   const getTitle = () => {
     switch (result.type) {
       case 'diary':
-        return (result.item as any).title || '无标题日记'
+        if (isDiaryItem(result.item) && result.item.title) {
+          return result.item.title
+        }
+        return '无标题日记'
       case 'checkin':
-        return `${(result.item as any).mood} - 心情打卡`
+        if (isCheckInItem(result.item)) {
+          return `${result.item.mood} - 心情打卡`
+        }
+        return '心情打卡'
       case 'media':
-        return (result.item as any).filename || '媒体文件'
+        if (isMediaItem(result.item) && result.item.filename) {
+          return result.item.filename
+        }
+        return '媒体文件'
       default:
         return '未知内容'
     }
@@ -334,12 +370,21 @@ function SearchResultItem({ result, onClick }: SearchResultItemProps) {
   const getDescription = () => {
     switch (result.type) {
       case 'diary':
-        const content = (result.item as any).content || ''
-        return content.length > 100 ? content.slice(0, 100) + '...' : content
+        if (isDiaryItem(result.item)) {
+          const content = result.item.content || ''
+          return content.length > 100 ? `${content.slice(0, 100)}...` : content
+        }
+        return ''
       case 'checkin':
-        return (result.item as any).note || '无备注'
+        if (isCheckInItem(result.item) && result.item.note) {
+          return result.item.note
+        }
+        return '无备注'
       case 'media':
-        return (result.item as any).description || '无描述'
+        if (isMediaItem(result.item) && result.item.description) {
+          return result.item.description
+        }
+        return '无描述'
       default:
         return ''
     }

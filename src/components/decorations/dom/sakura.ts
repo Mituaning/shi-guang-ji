@@ -34,7 +34,9 @@ export function mountSakura(container: HTMLElement, cfg: SakuraConfig): () => vo
   const isCoarse = typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches
-  const deviceMemory = (navigator as any)?.deviceMemory as number | undefined
+  const deviceMemory = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+    : undefined
 
   let perfMul = 1
   if (deviceMemory && deviceMemory <= 2) perfMul = Math.min(perfMul, 0.4)

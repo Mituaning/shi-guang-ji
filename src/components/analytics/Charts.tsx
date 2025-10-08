@@ -1,28 +1,170 @@
 'use client'
 
-import React from 'react'
+import { type ReactNode, useMemo } from 'react'
 import {
-  LineChart,
-  Line,
-  AreaChart,
   Area,
-  BarChart,
+  AreaChart,
   Bar,
-  PieChart,
-  Pie,
+  BarChart,
+  CartesianGrid,
   Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
+  type PieLabelRenderProps,
 } from 'recharts'
-import { TrendData, MoodStats, ActivityData } from '@/lib/analytics'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { type ActivityData, type MoodStats, type TrendData } from '@/lib/analytics'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-// 趋势图组件
+const trendTooltipStyle = {
+  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  border: 'none',
+  borderRadius: '8px',
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+} as const
+
+const MOOD_COLORS = [
+  '#6366f1',
+  '#10b981',
+  '#f59e0b',
+  '#ef4444',
+  '#8b5cf6',
+  '#06b6d4',
+  '#f97316',
+  '#84cc16',
+] as const
+
+const MONTH_LABELS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'] as const
+
+const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const
+
+const HEATMAP_LEVEL_COLORS = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'] as const
+
+type MoodPieLabelProps = PieLabelRenderProps & {
+  payload?: (MoodStats & { percentage?: number }) | undefined
+}
+
+const renderMoodLabel = ({
+  cx,
+  cy,
+  midAngle,
+  innerRadius,
+  outerRadius,
+  payload,
+}: MoodPieLabelProps) => {
+  if (
+    cx === undefined ||
+    cy === undefined ||
+    midAngle === undefined ||
+    innerRadius === undefined ||
+    outerRadius === undefined
+  ) {
+    return null
+  }
+
+  const numericInnerRadius = Number(innerRadius)
+  const numericOuterRadius = Number(outerRadius)
+  const numericCx = Number(cx)
+  const numericCy = Number(cy)
+  const numericMidAngle = Number(midAngle)
+
+  const radius = numericInnerRadius + (numericOuterRadius - numericInnerRadius) * 0.5
+  const radian = Math.PI / 180
+  const x = numericCx + radius * Math.cos(-numericMidAngle * radian)
+  const y = numericCy + radius * Math.sin(-numericMidAngle * radian)
+  const percentage = payload?.percentage ?? 0
+
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="white"
+      textAnchor={x > numericCx ? 'start' : 'end'}
+      dominantBaseline="central"
+      fontSize={12}
+      fontWeight="bold"
+    >
+      {`${percentage}%`}
+    </text>
+  )
+}
+
+const resolveNumericValue = (value: number | string | (number | string)[]) => {
+  if (Array.isArray(value)) {
+    return Number(value[0] ?? 0)
+  }
+  return typeof value === 'number' ? value : Number(value)
+}
+
+const formatMoodTooltip = (
+  value: number | string | (number | string)[],
+  _name: string | number,
+  props: { payload?: (MoodStats & { percentage?: number }) | undefined },
+): [string, string] => {
+  const numericValue = resolveNumericValue(value)
+  const percentage = props.payload?.percentage ?? 0
+  const label = props.payload ? `${props.payload.emoji} ${props.payload.label}` : ''
+
+  return [`${numericValue} \u6b21 (${percentage}%)`, label]
+}
+
+const getLevelColor = (level: number) => HEATMAP_LEVEL_COLORS[level] ?? HEATMAP_LEVEL_COLORS[0]
+
+const buildHeatmapWeeks = (data: ActivityData[]): (ActivityData | null)[][] => {
+  if (!data.length) {
+    return []
+  }
+
+  const sorted = [...data].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  )
+
+  const weeks: (ActivityData | null)[][] = []
+  let currentWeek: (ActivityData | null)[] = []
+
+  sorted.forEach((day, index) => {
+    const date = new Date(day.date)
+    const dayOfWeek = date.getDay()
+
+    if (dayOfWeek === 0 && currentWeek.length) {
+      while (currentWeek.length < 7) {
+        currentWeek.push(null)
+      }
+      weeks.push(currentWeek)
+      currentWeek = []
+    }
+
+    while (currentWeek.length < dayOfWeek) {
+      currentWeek.push(null)
+    }
+
+    currentWeek[dayOfWeek] = day
+
+    if (index === sorted.length - 1) {
+      while (currentWeek.length < 7) {
+        currentWeek.push(null)
+      }
+      weeks.push(currentWeek)
+    }
+  })
+
+  return weeks
+}
+
+const getActivityTitle = (entry: ActivityData | null) => {
+  if (!entry) {
+    return '暂无数据'
+  }
+  return `${entry.date}: ${entry.value} 次活动`
+}
+
 interface TrendChartProps {
   data: TrendData[]
   className?: string
@@ -36,32 +178,17 @@ export function TrendChart({ data, className }: TrendChartProps) {
           <span>📈</span>
           <span>写作趋势</span>
         </CardTitle>
-        <CardDescription>
-          日记和打卡的时间趋势分析
-        </CardDescription>
+        <CardDescription>日记和打卡的时间趋势分析</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
               <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-              <XAxis 
-                dataKey="date" 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
-              <YAxis 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: 'none',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-                }}
-              />
+              <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} />
+              <YAxis tick={{ fontSize: 12 }} axisLine={false} />
+              <YAxis yAxisId="words" orientation="right" tick={{ fontSize: 12 }} axisLine={false} />
+              <Tooltip contentStyle={trendTooltipStyle} />
               <Legend />
               <Line
                 type="monotone"
@@ -89,7 +216,7 @@ export function TrendChart({ data, className }: TrendChartProps) {
                 dot={{ fill: '#f59e0b', strokeWidth: 2, r: 4 }}
                 activeDot={{ r: 6, stroke: '#f59e0b', strokeWidth: 2 }}
                 name="字数"
-                yAxisId="right"
+                yAxisId="words"
               />
             </LineChart>
           </ResponsiveContainer>
@@ -99,7 +226,6 @@ export function TrendChart({ data, className }: TrendChartProps) {
   )
 }
 
-// 区域图组件（用于显示累计数据）
 interface AreaChartProps {
   data: TrendData[]
   className?: string
@@ -113,24 +239,15 @@ export function ActivityAreaChart({ data, className }: AreaChartProps) {
           <span>📊</span>
           <span>活动统计</span>
         </CardTitle>
-        <CardDescription>
-          日常活动的累计趋势
-        </CardDescription>
+        <CardDescription>日常活动的累计趋势</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-              <XAxis 
-                dataKey="date" 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
-              <YAxis 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
+              <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} />
+              <YAxis tick={{ fontSize: 12 }} axisLine={false} />
               <Tooltip />
               <Area
                 type="monotone"
@@ -158,7 +275,6 @@ export function ActivityAreaChart({ data, className }: AreaChartProps) {
   )
 }
 
-// 柱状图组件
 interface BarChartProps {
   data: TrendData[]
   className?: string
@@ -172,38 +288,19 @@ export function WeeklyBarChart({ data, className }: BarChartProps) {
           <span>📊</span>
           <span>每日活动</span>
         </CardTitle>
-        <CardDescription>
-          每日写作和打卡活动对比
-        </CardDescription>
+        <CardDescription>每日写作和打卡活动对比</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-              <XAxis 
-                dataKey="date" 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
-              <YAxis 
-                tick={{ fontSize: 12 }}
-                axisLine={false}
-              />
+              <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} />
+              <YAxis tick={{ fontSize: 12 }} axisLine={false} />
               <Tooltip />
               <Legend />
-              <Bar 
-                dataKey="diaries" 
-                fill="#6366f1" 
-                name="日记" 
-                radius={[2, 2, 0, 0]}
-              />
-              <Bar 
-                dataKey="checkIns" 
-                fill="#10b981" 
-                name="打卡" 
-                radius={[2, 2, 0, 0]}
-              />
+              <Bar dataKey="diaries" fill="#6366f1" name="日记" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="checkIns" fill="#10b981" name="打卡" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -212,45 +309,12 @@ export function WeeklyBarChart({ data, className }: BarChartProps) {
   )
 }
 
-// 心情饼图组件
 interface MoodPieChartProps {
   data: MoodStats[]
   className?: string
 }
 
 export function MoodPieChart({ data, className }: MoodPieChartProps) {
-  const COLORS = [
-    '#6366f1', // 紫色
-    '#10b981', // 绿色
-    '#f59e0b', // 橙色
-    '#ef4444', // 红色
-    '#8b5cf6', // 紫罗兰
-    '#06b6d4', // 青色
-    '#f97316', // 橘色
-    '#84cc16'  // lime绿
-  ]
-
-  const renderCustomizedLabel = (entry: any) => {
-    const RADIAN = Math.PI / 180
-    const radius = entry.innerRadius + (entry.outerRadius - entry.innerRadius) * 0.5
-    const x = entry.cx + radius * Math.cos(-entry.midAngle * RADIAN)
-    const y = entry.cy + radius * Math.sin(-entry.midAngle * RADIAN)
-
-    return (
-      <text 
-        x={x} 
-        y={y} 
-        fill="white" 
-        textAnchor={x > entry.cx ? 'start' : 'end'} 
-        dominantBaseline="central"
-        fontSize={12}
-        fontWeight="bold"
-      >
-        {`${entry.percentage}%`}
-      </text>
-    )
-  }
-
   return (
     <Card className={className}>
       <CardHeader>
@@ -258,9 +322,7 @@ export function MoodPieChart({ data, className }: MoodPieChartProps) {
           <span>🎭</span>
           <span>心情分布</span>
         </CardTitle>
-        <CardDescription>
-          不同心情状态的统计占比
-        </CardDescription>
+        <CardDescription>不同心情状态的统计占比</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-80 w-full">
@@ -271,37 +333,31 @@ export function MoodPieChart({ data, className }: MoodPieChartProps) {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={renderCustomizedLabel}
+                label={renderMoodLabel}
                 outerRadius={100}
                 fill="#8884d8"
                 dataKey="count"
               >
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={MOOD_COLORS[index % MOOD_COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value, name, props) => [
-                `${value} 次 (${props.payload.percentage}%)`,
-                `${props.payload.emoji} ${props.payload.label}`
-              ]} />
+              <Tooltip formatter={(value, name, props) => formatMoodTooltip(value, name, props)} />
             </PieChart>
           </ResponsiveContainer>
         </div>
-        
-        {/* 图例 */}
+
         <div className="mt-4 flex flex-wrap gap-2">
           {data.map((entry, index) => (
             <Badge
               key={entry.mood}
               variant="outline"
               className="flex items-center space-x-1"
-              style={{ borderColor: COLORS[index % COLORS.length] }}
+              style={{ borderColor: MOOD_COLORS[index % MOOD_COLORS.length] }}
             >
               <span>{entry.emoji}</span>
               <span>{entry.label}</span>
-              <span className="font-mono text-xs">
-                {entry.count}次
-              </span>
+              <span className="text-xs font-mono">{entry.count} 次</span>
             </Badge>
           ))}
         </div>
@@ -310,7 +366,6 @@ export function MoodPieChart({ data, className }: MoodPieChartProps) {
   )
 }
 
-// 活跃度热力图组件
 interface ActivityHeatmapProps {
   data: ActivityData[]
   year: number
@@ -318,43 +373,7 @@ interface ActivityHeatmapProps {
 }
 
 export function ActivityHeatmap({ data, year, className }: ActivityHeatmapProps) {
-  // 获取活跃度级别对应的颜色
-  const getLevelColor = (level: number): string => {
-    const colors = [
-      '#ebedf0', // 0 - 无活动
-      '#9be9a8', // 1 - 低活跃
-      '#40c463', // 2 - 中活跃
-      '#30a14e', // 3 - 高活跃
-      '#216e39'  // 4 - 极高活跃
-    ]
-    return colors[level] || colors[0]
-  }
-
-  // 将数据按周分组
-  const weeks: ActivityData[][] = []
-  let currentWeek: ActivityData[] = []
-  
-  data.forEach((day, index) => {
-    const date = new Date(day.date)
-    const dayOfWeek = date.getDay()
-    
-    if (index === 0) {
-      // 第一天，可能需要填充前面的空位
-      currentWeek = new Array(dayOfWeek).fill(null)
-      currentWeek.push(day)
-    } else if (dayOfWeek === 0 && currentWeek.length > 0) {
-      // 新的一周开始
-      weeks.push(currentWeek)
-      currentWeek = [day]
-    } else {
-      currentWeek.push(day)
-    }
-    
-    // 最后一天
-    if (index === data.length - 1) {
-      weeks.push(currentWeek)
-    }
-  })
+  const weeks = useMemo(() => buildHeatmapWeeks(data), [data])
 
   return (
     <Card className={className}>
@@ -368,70 +387,56 @@ export function ActivityHeatmap({ data, year, className }: ActivityHeatmapProps)
             {year}年
           </Badge>
         </CardTitle>
-        <CardDescription>
-          每日活动强度可视化（绿色越深表示活跃度越高）
-        </CardDescription>
+        <CardDescription>每日活动强度可视化（绿色越深表示活跃度越高）</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {/* 月份标签 */}
-          <div className="flex justify-between text-xs text-muted-foreground mb-2">
-            {['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'].map(month => (
+          <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+            {MONTH_LABELS.map((month) => (
               <span key={month}>{month}</span>
             ))}
           </div>
-          
-          {/* 热力图网格 */}
+
           <div className="flex gap-1 overflow-x-auto">
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="flex flex-col gap-1">
                 {Array.from({ length: 7 }, (_, dayIndex) => {
-                  const dayData = week[dayIndex]
-                  const isEmpty = !dayData
-                  
+                  const dayData = week[dayIndex] ?? null
+                  const isEmpty = dayData === null
+
                   return (
                     <div
                       key={dayIndex}
-                      className="w-3 h-3 rounded-sm border border-gray-200"
+                      className="h-3 w-3 rounded-sm border border-gray-200"
                       style={{
-                        backgroundColor: isEmpty ? '#ebedf0' : getLevelColor(dayData.level)
+                        backgroundColor: isEmpty ? HEATMAP_LEVEL_COLORS[0] : getLevelColor(dayData.level),
                       }}
-                      title={
-                        isEmpty 
-                          ? '' 
-                          : `${dayData.date}: ${dayData.value} 次活动`
-                      }
+                      title={getActivityTitle(dayData)}
                     />
                   )
                 })}
               </div>
             ))}
           </div>
-          
-          {/* 星期标签 */}
-          <div className="flex justify-between text-xs text-muted-foreground mt-2">
-            <span>周日</span>
-            <span>周一</span>
-            <span>周二</span>
-            <span>周三</span>
-            <span>周四</span>
-            <span>周五</span>
-            <span>周六</span>
+
+          <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+            {WEEKDAY_LABELS.map((weekday) => (
+              <span key={weekday}>{weekday}</span>
+            ))}
           </div>
-          
-          {/* 活跃度图例 */}
-          <div className="flex items-center justify-between mt-4">
-            <span className="text-sm text-muted-foreground">活跃度:</span>
+
+          <div className="mt-4 flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">活跃度</span>
             <div className="flex items-center space-x-1">
-              <span className="text-xs text-muted-foreground">少</span>
-              {[0, 1, 2, 3, 4].map(level => (
+              <span className="text-xs text-muted-foreground">低</span>
+              {[0, 1, 2, 3, 4].map((level) => (
                 <div
                   key={level}
-                  className="w-3 h-3 rounded-sm border border-gray-200"
+                  className="h-3 w-3 rounded-sm border border-gray-200"
                   style={{ backgroundColor: getLevelColor(level) }}
                 />
               ))}
-              <span className="text-xs text-muted-foreground">多</span>
+              <span className="text-xs text-muted-foreground">高</span>
             </div>
           </div>
         </div>
@@ -440,7 +445,6 @@ export function ActivityHeatmap({ data, year, className }: ActivityHeatmapProps)
   )
 }
 
-// 迷你图表组件（用于统计卡片）
 interface MiniChartProps {
   data: number[]
   type: 'line' | 'bar'
@@ -449,20 +453,19 @@ interface MiniChartProps {
 }
 
 export function MiniChart({ data, type, color, className }: MiniChartProps) {
-  const chartData = data.map((value, index) => ({ value, index }))
+  const chartData = useMemo(() => {
+    const limitedData = data.slice(-10)
+    return limitedData.map((value, index) => ({ value, index }))
+  }, [data])
+
+  const containerClassName = className ? `h-16 w-full ${className}` : 'h-16 w-full'
 
   return (
-    <div className={`h-16 w-full ${className}`}>
+    <div className={containerClassName}>
       <ResponsiveContainer width="100%" height="100%">
         {type === 'line' ? (
           <LineChart data={chartData}>
-            <Line
-              type="monotone"
-              dataKey="value"
-              stroke={color}
-              strokeWidth={2}
-              dot={false}
-            />
+            <Line type="monotone" dataKey="value" stroke={color} strokeWidth={2} dot={false} />
           </LineChart>
         ) : (
           <BarChart data={chartData}>
@@ -474,33 +477,33 @@ export function MiniChart({ data, type, color, className }: MiniChartProps) {
   )
 }
 
-// 进度环形图组件
 interface ProgressRingProps {
   percentage: number
   size?: number
   strokeWidth?: number
   color?: string
   backgroundColor?: string
-  children?: React.ReactNode
+  children?: ReactNode
   className?: string
 }
 
-export function ProgressRing({ 
-  percentage, 
-  size = 120, 
-  strokeWidth = 8, 
+export function ProgressRing({
+  percentage,
+  size = 120,
+  strokeWidth = 8,
   color = '#6366f1',
   backgroundColor = '#e5e7eb',
   children,
-  className 
+  className,
 }: ProgressRingProps) {
   const radius = (size - strokeWidth) / 2
   const circumference = radius * 2 * Math.PI
   const offset = circumference - (percentage / 100) * circumference
+  const wrapperClassName = className ? `relative ${className}` : 'relative'
 
   return (
-    <div className={`relative ${className}`} style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="transform -rotate-90">
+    <div className={wrapperClassName} style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90 transform">
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -522,11 +525,7 @@ export function ProgressRing({
           className="transition-all duration-500 ease-in-out"
         />
       </svg>
-      {children && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          {children}
-        </div>
-      )}
+      {children && <div className="absolute inset-0 flex items-center justify-center">{children}</div>}
     </div>
   )
 }

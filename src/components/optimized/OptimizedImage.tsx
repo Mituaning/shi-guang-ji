@@ -188,12 +188,6 @@ export const OptimizedGallery = memo(({
   gap = 16,
   onImageClick
 }: OptimizedGalleryProps) => {
-  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set())
-
-  const handleImageLoad = (imageId: string) => {
-    setLoadedImages(prev => new Set([...prev, imageId]))
-  }
-
   return (
     <div 
       className="grid"
@@ -214,7 +208,6 @@ export const OptimizedGallery = memo(({
             width={image.width || 300}
             height={image.height || 300}
             priority={index < 6} // Load first 6 images with priority
-            onLoad={() => handleImageLoad(image.id)}
             className="rounded-lg shadow-md"
           />
         </div>

@@ -23,7 +23,6 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThemeSelector } from './ThemeSelector';
@@ -55,7 +54,6 @@ export const ThemeSettingsPage: React.FC = () => {
     setSakuraScope,
     addSakuraPage,
     removeSakuraPage,
-    setSakuraPages,
     setButterfliesEnabled,
     setButterfliesCount,
     setStarlightEnabled,
@@ -521,7 +519,7 @@ export const ThemeSettingsPage: React.FC = () => {
                   <CardContent>
                     <ThemeCreator 
                       baseTheme={currentTheme}
-                      onSave={(theme) => {
+                      onSave={() => {
                         setShowCreator(false);
                         // 可以添加保存成功提示
                       }}

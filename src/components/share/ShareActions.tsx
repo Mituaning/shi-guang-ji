@@ -2,17 +2,17 @@
 
 import React, { memo, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { 
-  Share2, 
-  Download, 
-  Copy, 
+import {
+  Share2,
+  Download,
+  Copy,
   Instagram,
   Twitter,
   Facebook,
-  Link2,
   Loader2,
   Check
 } from 'lucide-react';
+import Image from 'next/image';
 import html2canvas from 'html2canvas';
 
 type SharePlatform = 'wechat' | 'weibo' | 'twitter' | 'facebook' | 'instagram' | 'link';
@@ -22,9 +22,15 @@ interface ShareActionsProps {
   onShare?: (platform: SharePlatform, imageUrl: string) => void;
 }
 
+interface GeneratedImageInfo {
+  url: string;
+  width: number;
+  height: number;
+}
+
 export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [generatedImage, setGeneratedImage] = useState<GeneratedImageInfo | null>(null);
   const [copied, setCopied] = useState(false);
 
   // 生成分享卡片图片
@@ -42,7 +48,11 @@ export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
       });
       
       const imageUrl = canvas.toDataURL('image/png', 0.9);
-      setGeneratedImage(imageUrl);
+      setGeneratedImage({
+        url: imageUrl,
+        width: canvas.width,
+        height: canvas.height
+      });
       return imageUrl;
     } catch (error) {
       console.error('生成图片失败:', error);
@@ -54,7 +64,7 @@ export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
 
   // 下载图片
   const downloadImage = useCallback(async () => {
-    let imageUrl = generatedImage;
+    let imageUrl = generatedImage?.url;
     if (!imageUrl) {
       imageUrl = await generateImage();
     }
@@ -82,7 +92,7 @@ export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
 
   // 分享到不同平台
   const shareToPlatform = useCallback(async (platform: SharePlatform) => {
-    let imageUrl = generatedImage;
+    let imageUrl = generatedImage?.url;
     if (!imageUrl) {
       imageUrl = await generateImage();
     }
@@ -184,10 +194,13 @@ export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
       {generatedImage && (
         <div className="mt-4 p-4 border rounded-lg">
           <p className="text-sm text-gray-600 mb-2">生成的图片预览：</p>
-          <img 
-            src={generatedImage} 
-            alt="Generated share card" 
+          <Image
+            src={generatedImage.url}
+            alt="Generated share card"
+            width={generatedImage.width}
+            height={generatedImage.height}
             className="w-full max-w-xs mx-auto rounded-lg shadow-md"
+            unoptimized
           />
         </div>
       )}

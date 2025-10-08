@@ -23,26 +23,23 @@ export default function EmergencyLoginPage() {
     setMessage('')
 
     try {
-      
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
-      if (error) {
-        console.error('Emergency Login: 登录失败', error)
-        setError(`登录失败: ${error.message}`)
+      if (signInError) {
+        console.error('Emergency Login: 登录失败', signInError)
+        setError(`登录失败: ${signInError.message}`)
       } else {
         setMessage('登录成功！正在跳转...')
-        
-        // 等待一秒后强制跳转
         setTimeout(() => {
           window.location.href = '/dashboard'
         }, 1000)
       }
     } catch (err) {
-      console.error('Emergency Login: 异常', err)
-      setError('登录时发生异常，请重试')
+      console.error('Emergency Login: 登录异常', err)
+      setError('登录时发生异常，请稍后再试')
     } finally {
       setLoading(false)
     }
@@ -50,7 +47,7 @@ export default function EmergencyLoginPage() {
 
   const checkAuthStatus = async () => {
     try {
-      const { data: { session }, error } = await supabase.auth.getSession()
+      const { data: { session } } = await supabase.auth.getSession()
       
       if (session) {
         setMessage(`当前已登录: ${session.user.email}`)

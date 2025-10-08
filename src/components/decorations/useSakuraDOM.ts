@@ -6,11 +6,19 @@ export function useSakuraDOM(
   container: React.RefObject<HTMLDivElement>,
   cfg: SakuraConfig,
 ) {
+  const { enabled, density, speed, butterfliesEnabled, butterfliesCount } = cfg
+
   useEffect(() => {
     const el = container.current
     if (!el) return
-    const cleanup = mountSakura(el, cfg)
+    const cleanup = mountSakura(el, {
+      enabled,
+      density,
+      speed,
+      butterfliesEnabled,
+      butterfliesCount,
+    })
     return () => cleanup && cleanup()
-  }, [container, cfg?.enabled, cfg?.density, cfg?.speed, cfg?.butterfliesEnabled, cfg?.butterfliesCount])
+  }, [butterfliesCount, butterfliesEnabled, container, density, enabled, speed])
 }
 

@@ -32,8 +32,8 @@ export interface MediaFile {
   filename: string
   file_path: string
   file_url: string
-  file_type: string
-  file_size: number
+  file_type: 'image' | 'video' | 'audio' | 'document' | 'other'
+  file_size: number | null
   mime_type: string
   created_at: string
   updated_at: string

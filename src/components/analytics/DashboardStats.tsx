@@ -8,7 +8,6 @@ import {
   Camera, 
   TrendingUp,
   Calendar,
-  Target
 } from 'lucide-react';
 
 interface StatsData {

@@ -1,6 +1,7 @@
-'use client';
+﻿'use client';
 
 import React, { memo, forwardRef } from 'react';
+import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, MapPin, Cloud, Heart } from 'lucide-react';
 import { ShareCardConfig } from './ShareCardConfig';
@@ -56,7 +57,14 @@ export const ShareCardPreview = memo(forwardRef<HTMLDivElement, ShareCardPreview
                   </div>
                   
                   {config.showQRCode && qrCodeUrl && (
-                    <img src={qrCodeUrl} alt="QR Code" className="w-16 h-16" />
+                    <Image
+                      src={qrCodeUrl}
+                      alt="QR Code"
+                      width={64}
+                      height={64}
+                      className="w-16 h-16"
+                      unoptimized
+                    />
                   )}
                 </div>
               </div>
@@ -78,7 +86,7 @@ export const ShareCardPreview = memo(forwardRef<HTMLDivElement, ShareCardPreview
                 <p className="leading-relaxed text-gray-600">{config.content}</p>
                 
                 <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                  <span className="text-sm text-gray-500">— {config.author}</span>
+                  <span className="text-sm text-gray-500">- {config.author}</span>
                   <span className="text-sm text-gray-500">{config.date}</span>
                 </div>
               </div>
@@ -120,12 +128,12 @@ export const ShareCardPreview = memo(forwardRef<HTMLDivElement, ShareCardPreview
             >
               <div className="text-center space-y-6">
                 <div className="text-6xl opacity-20" style={{ color: config.accentColor }}>
-                  "
+                  &ldquo;
                 </div>
                 <blockquote className="text-xl italic leading-relaxed max-w-md">
                   {config.content}
                 </blockquote>
-                <cite className="text-sm opacity-70">— {config.author}</cite>
+                <cite className="text-sm opacity-70">- {config.author}</cite>
               </div>
             </div>
           );
@@ -144,7 +152,7 @@ export const ShareCardPreview = memo(forwardRef<HTMLDivElement, ShareCardPreview
                   <h1 className="text-2xl font-bold">{config.title}</h1>
                   {config.showLogo && (
                     <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                      <span className="text-lg font-bold">拾</span>
+                      <span className="text-lg font-bold">SJ</span>
                     </div>
                   )}
                 </div>
@@ -185,3 +193,9 @@ export const ShareCardPreview = memo(forwardRef<HTMLDivElement, ShareCardPreview
 ));
 
 ShareCardPreview.displayName = 'ShareCardPreview';
+
+
+
+
+
+

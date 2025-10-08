@@ -59,7 +59,7 @@ const MediaItem = memo<{
           {isImage ? (
             <Image
               src={fileUrl}
-              alt={file.file_name}
+              alt={file.filename}
               fill
               className="object-cover"
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
@@ -70,7 +70,7 @@ const MediaItem = memo<{
               <div className="text-center">
                 <div className="text-2xl mb-2">📄</div>
                 <div className="text-xs text-gray-500 px-2">
-                  {file.file_name}
+                  {file.filename}
                 </div>
               </div>
             </div>
@@ -99,8 +99,8 @@ const MediaItem = memo<{
         
         {/* 文件信息 */}
         <div className="p-3">
-          <div className="text-sm font-medium truncate" title={file.file_name}>
-            {file.file_name}
+          <div className="text-sm font-medium truncate" title={file.filename}>
+            {file.filename}
           </div>
           <div className="text-xs text-gray-500 mt-1">
             {file.file_size ? `${(file.file_size / 1024 / 1024).toFixed(1)} MB` : ''}
@@ -176,7 +176,7 @@ export const OptimizedMediaGrid = memo<OptimizedMediaGridProps>(({
   }, [files, itemsPerRow]);
 
   // 渲染单行
-  const renderRow = useCallback((row: MediaFile[], index: number) => {
+  const renderRow = useCallback((row: MediaFile[]) => {
     return (
       <MediaRow
         files={row}
