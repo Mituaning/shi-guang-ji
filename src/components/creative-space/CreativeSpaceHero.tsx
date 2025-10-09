@@ -12,10 +12,10 @@ interface CreativeSpaceHeroProps {
 
 export function CreativeSpaceHero({ totalProjects, activeProjects, onQuickStart }: CreativeSpaceHeroProps) {
   return (
-    <Card className="overflow-hidden border-primary/20 bg-gradient-to-r from-primary/10 via-background to-background">
+    <Card className="overflow-hidden border-white/10 bg-white/5 text-white">
       <CardContent className="grid gap-6 p-8 lg:grid-cols-2">
         <div className="space-y-6">
-          <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+          <div className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white">
             <Sparkles className="mr-2 h-4 w-4" />
             创意空间 · 多模态实验室
           </div>
@@ -23,7 +23,7 @@ export function CreativeSpaceHero({ totalProjects, activeProjects, onQuickStart 
             <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
               捕捉灵感、快速创作，打造你的专属作品宇宙
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-white/70">
               从音乐编曲到视觉设计，一处接入所有创作工作台。启动灵感冲刺、调用素材库、邀请协作伙伴，一站式完成创意到成品的闭环。
             </p>
           </div>
@@ -48,23 +48,23 @@ export function CreativeSpaceHero({ totalProjects, activeProjects, onQuickStart 
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-xl border border-primary/20 bg-background/80 p-6 backdrop-blur">
+        <div className="grid gap-4 rounded-xl border border-white/10 bg-black/30 p-6 backdrop-blur">
           <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-lg border border-primary/10 bg-primary/5 p-4">
-              <p className="text-sm text-muted-foreground">活跃创作</p>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <p className="text-sm text-white/70">活跃创作</p>
               <p className="mt-2 text-3xl font-bold">{activeProjects}</p>
-              <p className="text-xs text-muted-foreground">进行中的音乐 / 美术项目</p>
+              <p className="text-xs text-white/70">进行中的音乐 / 美术项目</p>
             </div>
-            <div className="rounded-lg border border-primary/10 bg-muted/50 p-4">
-              <p className="text-sm text-muted-foreground">作品总数</p>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <p className="text-sm text-white/70">作品总数</p>
               <p className="mt-2 text-3xl font-bold">{totalProjects}</p>
-              <p className="text-xs text-muted-foreground">跨媒介项目累计</p>
+              <p className="text-xs text-white/70">跨媒介项目累计</p>
             </div>
           </div>
 
           <Separator />
 
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm text-white/70">
             <li className="flex items-center gap-2">
               <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
               自定义工作流程、保存快照，支持离线与 Electron 桌面端同步

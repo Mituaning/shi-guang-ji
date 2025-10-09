@@ -34,7 +34,7 @@ export async function middleware(req: NextRequest) {
     data: { session },
   } = await supabase.auth.getSession()
 
-  const protectedRoutes = ['/dashboard', '/diary', '/media', '/profile', '/check-in', '/admin']
+  const protectedRoutes = ['/dashboard', '/diary', '/media', '/profile', '/check-in', '/admin', '/creative-space']
   const authRoutes = ['/login', '/register']
 
   const isProtectedRoute = protectedRoutes.some((route) => req.nextUrl.pathname.startsWith(route))
