@@ -14,7 +14,6 @@ export function GlobalLoadingIndicator() {
   const diaryLoading = useDiaryStore(state => state.loading)
   const mediaLoading = useMediaStore(state => state.loading)
   const mediaUploading = useMediaStore(state => state.uploading)
-  const dataLoading = useDataStore(state => state.loading)
   const dataExporting = useDataStore(state => state.exporting)
   const dataImporting = useDataStore(state => state.importing)
 
@@ -26,8 +25,7 @@ export function GlobalLoadingIndicator() {
       { active: mediaUploading, message: '正在上传媒体文件...' },
       { active: mediaLoading, message: '正在加载媒体库...' },
       { active: dataExporting, message: '正在导出数据...' },
-      { active: dataImporting, message: '正在导入数据...' },
-      { active: dataLoading, message: '正在处理数据请求...' },
+      { active: dataImporting, message: '正在导入数据...' }
     ]
 
     return states.find(state => state.active) ?? null
@@ -38,8 +36,7 @@ export function GlobalLoadingIndicator() {
     mediaUploading,
     mediaLoading,
     dataExporting,
-    dataImporting,
-    dataLoading
+    dataImporting
   ])
 
   if (!activeState) {
