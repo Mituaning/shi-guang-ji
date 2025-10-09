@@ -1,7 +1,8 @@
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
-import type { SupabaseClient } from '@supabase/supabase-js'
 
-type SupabaseBrowserClient = SupabaseClient<Database>
+type SupabaseBrowserClient = ReturnType<typeof createClientComponentClient<Database>> extends infer Client
+  ? Client
+  : never
 
 let browserClient: SupabaseBrowserClient | null = null
 
@@ -59,7 +60,7 @@ export const supabase = new Proxy({} as SupabaseBrowserClient, {
 
     return value
   }
-})
+}) as SupabaseBrowserClient
 
 // 数据库类型定义
 export type Database = {
