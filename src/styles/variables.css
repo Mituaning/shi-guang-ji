@@ -1,0 +1,147 @@
+/* ===========================
+   现代化3D UI 设计系统变量
+   =========================== */
+
+:root {
+  /* ===== 主色调 ===== */
+  --primary-purple: #E6E0F8;        /* 主背景淡紫色 */
+  --primary-purple-dark: #D4CCE8;   /* 深紫色变体 */
+  --primary-purple-light: #F0E6F8;  /* 浅紫色变体 */
+
+  --card-white: #FFFFFF;             /* 卡片背景白色 */
+  --card-white-90: rgba(255, 255, 255, 0.9);
+  --card-glass: rgba(255, 255, 255, 0.1);
+
+  --text-primary: #2C2C2C;          /* 主文字颜色 */
+  --text-secondary: #8B8B8B;        /* 辅助文字颜色 */
+  --text-muted: #B8B8B8;            /* 弱化文字颜色 */
+  --text-white: #FFFFFF;
+
+  --accent-blue: #6B9EFF;           /* 强调色蓝色 */
+  --accent-blue-dark: #5A8EEF;      /* 深蓝色变体 */
+  --accent-purple: #8B7EFF;         /* 强调色紫色 */
+
+  --input-bg: #F8F9FA;              /* 输入框背景 */
+  --input-bg-hover: #F5F6F7;
+  --input-bg-focus: #FFFFFF;
+
+  --border-light: #E8E8E8;          /* 边框颜色 */
+  --border-focus: #6B9EFF;          /* 焦点边框 */
+
+  /* ===== 渐变配色 ===== */
+  --bg-gradient: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
+  --bg-gradient-reverse: linear-gradient(135deg, #E0E6F8 0%, #F0E6F8 50%, #E6E0F8 100%);
+  --button-gradient: linear-gradient(90deg, #6B9EFF 0%, #8B7EFF 100%);
+  --button-gradient-hover: linear-gradient(90deg, #5A8EEF 0%, #7A6EEF 100%);
+
+  /* ===== 状态颜色 ===== */
+  --success-color: #51CF66;
+  --success-bg: #E8F8EA;
+  --warning-color: #FFB366;
+  --warning-bg: #FFF8F0;
+  --error-color: #FF6B6B;
+  --error-bg: #FFF5F5;
+
+  /* ===== 尺寸系统 ===== */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+
+  /* 输入框和按钮高度 */
+  --input-height: 52px;
+  --input-height-sm: 44px;
+  --button-height: 52px;
+  --button-height-sm: 44px;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* 卡片尺寸 */
+  --card-width: 450px;
+  --card-padding: 48px 40px;
+  --card-padding-mobile: 24px 20px;
+
+  /* ===== 阴影系统 ===== */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 25px 70px rgba(0, 0, 0, 0.12);
+
+  /* 彩色阴影 */
+  --shadow-blue: 0 8px 24px rgba(107, 158, 255, 0.25);
+  --shadow-blue-hover: 0 12px 28px rgba(107, 158, 255, 0.35);
+  --shadow-focus: 0 0 0 3px rgba(107, 158, 255, 0.1);
+
+  /* ===== 动画时长 ===== */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 600ms;
+  --duration-slower: 800ms;
+
+  /* ===== 动画缓动 ===== */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* ===== 字体系统 ===== */
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                       "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+                       "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+                       "Noto Color Emoji";
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 28px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* ===== Z-Index 层级 ===== */
+  --z-base: 1;
+  --z-decoration: 5;
+  --z-card: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-tooltip: 600;
+  --z-notification: 700;
+}
+
+/* ===== 暗色主题变量 (预留) ===== */
+[data-theme="dark"] {
+  --primary-purple: #1A1625;
+  --card-white: #2A2438;
+  --text-primary: #F0F0F0;
+  --text-secondary: #A0A0A0;
+  --accent-blue: #7EAAFF;
+  --input-bg: #1E1A2E;
+  --border-light: #3A3548;
+}
+
+/* ===== 响应式断点 ===== */
+@custom-media --mobile (max-width: 767px);
+@custom-media --tablet (min-width: 768px) and (max-width: 1023px);
+@custom-media --desktop (min-width: 1024px);
+@custom-media --wide (min-width: 1440px);

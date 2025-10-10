@@ -1,22 +1,18 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User, Gift, Heart, CheckCircle } from 'lucide-react'
 
-import '@/styles/auth.css'
+import '@/styles/auth-modern.css'
 
-import { Illustration3D } from '@/components/auth/Illustration3D'
-import { FloatingGroup } from '@/components/auth/FloatingDecoration'
-import { PasswordStrength } from '@/components/auth/PasswordStrength'
-import { GlassLayout, GlassSection } from '@/components/layout/GlassLayout'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Illustration3DModern } from '@/components/auth/Illustration3DModern'
+import { FloatingElementsModern } from '@/components/auth/FloatingElementsModern'
+import { PasswordStrengthModern } from '@/components/auth/PasswordStrengthModern'
 import { useToast } from '@/hooks/use-toast'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -39,26 +35,25 @@ type RegisterForm = z.infer<typeof registerSchema>
 
 function AuthLoading({ title, description }: { title: string; description?: string }) {
   return (
-    <GlassLayout
-      preset="minimal"
-      disableOrbs
-      className="min-h-screen"
-      contentClassName="max-w-md"
-    >
-      <GlassSection glassStrength="soft" contentClassName="items-center gap-4 text-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <div className="space-y-1">
-          <p className="text-base font-medium text-white/90">{title}</p>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+    <div className="auth-modern-container">
+      <div className="auth-modern-card" style={{ maxWidth: '400px' }}>
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-[#6B9EFF]" />
+          <div className="space-y-2 text-center">
+            <p className="text-base font-medium text-[#2C2C2C]">{title}</p>
+            {description && <p className="text-sm text-[#8B8B8B]">{description}</p>}
+          </div>
         </div>
-      </GlassSection>
-    </GlassLayout>
+      </div>
+    </div>
   )
 }
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
+  const [sendCodeTimer, setSendCodeTimer] = useState(0)
   const { signUp, loading, user, initialized } = useAuthStore()
   const { toast } = useToast()
   const router = useRouter()
@@ -75,23 +70,48 @@ export default function RegisterPage() {
 
   const password = form.watch('password')
 
-  const illustration = useMemo(
-    () => (
-      <div className="relative flex h-full items-center justify-center">
-        <Illustration3D type="register" />
-        <FloatingGroup />
-      </div>
-    ),
-    []
-  )
-
   useEffect(() => {
     if (initialized && user) {
       router.replace('/dashboard')
     }
   }, [initialized, user, router])
 
+  // 验证码倒计时
+  useEffect(() => {
+    let timer: NodeJS.Timeout
+    if (sendCodeTimer > 0) {
+      timer = setTimeout(() => setSendCodeTimer(sendCodeTimer - 1), 1000)
+    }
+    return () => clearTimeout(timer)
+  }, [sendCodeTimer])
+
+  const handleSendCode = () => {
+    const email = form.getValues('email')
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({
+        title: '请输入有效的邮箱地址',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    // 模拟发送验证码
+    setSendCodeTimer(60)
+    toast({
+      title: '验证码已发送',
+      description: '请查收您的邮箱'
+    })
+  }
+
   const onSubmit = async (data: RegisterForm) => {
+    if (!agreedToTerms) {
+      toast({
+        title: '请同意用户协议和隐私政策',
+        variant: 'destructive'
+      })
+      return
+    }
+
     const { error } = await signUp(data.email, data.password, data.username)
 
     if (error) {
@@ -120,158 +140,182 @@ export default function RegisterPage() {
   }
 
   return (
-    <GlassLayout
-      preset="hero"
-      className="min-h-screen"
-      contentClassName="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-start"
-      illustration={illustration}
-    >
-      <GlassSection
-        title="新成员入驻 · 拾光集"
-        description="一步完成账号创建，解锁日记、媒体库、创意空间与时间胶囊的完整体验。"
-        glassStrength="soft"
-      >
-        <div className="grid gap-4 text-sm text-white/80">
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>先享受 30 天创意会员体验，所有设备自动同步笔记、灵感与 AI 提示。</p>
-          </div>
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>为不同创作类型准备了专属模板，可随时复制、调整并邀请协作。</p>
-          </div>
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>注册即启用安全加密与时间胶囊提示，让重要节点不再错过。</p>
+    <div className="auth-modern-container">
+      {/* 浮动装饰元素 */}
+      <FloatingElementsModern />
+
+      <div className="auth-modern-layout">
+        {/* 左侧3D插画 */}
+        <div className="illustration-modern-section">
+          <Illustration3DModern type="register" animated />
+
+          {/* 左侧说明文字 */}
+          <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
+            <h3 className="text-2xl font-bold mb-4 text-[#2C2C2C]">加入拾光集</h3>
+            <div className="space-y-3 text-sm text-[#8B8B8B]">
+              <div className="flex items-center gap-2 justify-center">
+                <Gift className="w-4 h-4 text-[#6B9EFF]" />
+                <span>新用户专享30天会员体验</span>
+              </div>
+              <div className="flex items-center gap-2 justify-center">
+                <Heart className="w-4 h-4 text-[#6B9EFF]" />
+                <span>AI陪伴，记录成长点滴</span>
+              </div>
+              <div className="flex items-center gap-2 justify-center">
+                <CheckCircle className="w-4 h-4 text-[#6B9EFF]" />
+                <span>端到端加密，保护隐私</span>
+              </div>
+            </div>
           </div>
         </div>
-      </GlassSection>
 
-      <GlassSection title="创建账号" glassStrength="soft" contentClassName="gap-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">用户名</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input className="auth-input pl-11" placeholder="给自己取一个标志性 ID" {...field} />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        {/* 右侧注册表单 */}
+        <div className="form-modern-section">
+          <div className="auth-modern-card">
+            <h1 className="auth-modern-title">创建账号</h1>
+            <p className="auth-modern-subtitle">加入拾光集，开启精彩旅程</p>
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">邮箱地址</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input type="email" className="auth-input pl-11" placeholder="name@example.com" {...field} />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {/* 用户名输入 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">用户名</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    className={`input-modern-field ${form.formState.errors.username ? 'error' : ''}`}
+                    placeholder="请设置用户名"
+                    {...form.register('username')}
+                  />
+                  <User className="input-modern-icon w-5 h-5" />
+                </div>
+                {form.formState.errors.username && (
+                  <p className="input-modern-error">{form.formState.errors.username.message}</p>
+                )}
+                <p className="text-xs text-[#8B8B8B] mt-1">6-20个字符，支持字母、数字、下划线</p>
+              </div>
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">密码</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input
-                        type={showPassword ? 'text' : 'password'}
-                        className="auth-input pl-11 pr-12"
-                        placeholder="至少 10 位，需包含大小写、数字和符号"
-                        {...field}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-0 text-white/60 hover:bg-transparent"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </FormControl>
-                  {password && <PasswordStrength password={password} className="mt-2" />}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* 邮箱输入 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">邮箱地址</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    type="email"
+                    className={`input-modern-field ${form.formState.errors.email ? 'error' : ''}`}
+                    placeholder="请输入邮箱地址"
+                    {...form.register('email')}
+                  />
+                  <Mail className="input-modern-icon w-5 h-5" />
+                </div>
+                {form.formState.errors.email && (
+                  <p className="input-modern-error">{form.formState.errors.email.message}</p>
+                )}
+              </div>
 
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">确认密码</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        className="auth-input pl-11 pr-12"
-                        placeholder="请再次输入密码"
-                        {...field}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-0 text-white/60 hover:bg-transparent"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* 密码输入 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">密码</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    className={`input-modern-field pr-12 ${form.formState.errors.password ? 'error' : ''}`}
+                    placeholder="请设置密码"
+                    {...form.register('password')}
+                  />
+                  <Lock className="input-modern-icon w-5 h-5" />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                {password && <PasswordStrengthModern password={password} className="mt-2" />}
+                {form.formState.errors.password && (
+                  <p className="input-modern-error">{form.formState.errors.password.message}</p>
+                )}
+              </div>
 
-            <Button type="submit" className="btn-gradient h-11 w-full" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {loading ? '正在创建账户...' : '注册'}
-            </Button>
-          </form>
-        </Form>
+              {/* 确认密码 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">确认密码</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    className={`input-modern-field pr-12 ${form.formState.errors.confirmPassword ? 'error' : ''}`}
+                    placeholder="请再次输入密码"
+                    {...form.register('confirmPassword')}
+                  />
+                  <Lock className="input-modern-icon w-5 h-5" />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                {form.formState.errors.confirmPassword && (
+                  <p className="input-modern-error">{form.formState.errors.confirmPassword.message}</p>
+                )}
+              </div>
 
-        <div className="text-center text-xs text-muted-foreground">
-          注册即表示同意
-          <Link href="/terms" className="auth-link mx-1 text-white">
-            用户协议
-          </Link>
-          与
-          <Link href="/privacy" className="auth-link ml-1 text-white">
-            隐私政策
-          </Link>
+              {/* 验证码 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">验证码</label>
+                <div className="verification-modern-group">
+                  <input
+                    className="input-modern-field verification-modern-input"
+                    placeholder="请输入验证码"
+                  />
+                  <button
+                    type="button"
+                    className="btn-modern-send-code"
+                    onClick={handleSendCode}
+                    disabled={sendCodeTimer > 0}
+                  >
+                    {sendCodeTimer > 0 ? `${sendCodeTimer}秒后重发` : '发送验证码'}
+                  </button>
+                </div>
+              </div>
+
+              {/* 用户协议 */}
+              <div className="agreement-modern-group">
+                <label className="agreement-modern-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                  />
+                  <span>
+                    我已阅读并同意
+                    <Link href="/terms" className="auth-modern-link mx-1">用户协议</Link>
+                    和
+                    <Link href="/privacy" className="auth-modern-link ml-1">隐私政策</Link>
+                  </span>
+                </label>
+              </div>
+
+              {/* 注册按钮 */}
+              <button
+                type="submit"
+                className="btn-modern-primary"
+                disabled={loading || !agreedToTerms}
+              >
+                {loading && <Loader2 className="inline-block w-4 h-4 mr-2 animate-spin" />}
+                {loading ? '正在创建账户...' : '注册'}
+              </button>
+
+              {/* 登录入口 */}
+              <div className="auth-modern-footer">
+                已经拥有账户？
+                <Link href="/login" className="auth-modern-link ml-1">
+                  立即登录
+                </Link>
+              </div>
+            </form>
+          </div>
         </div>
-
-        <div className="text-center text-sm text-muted-foreground">
-          已经拥有账户？
-          <Link href="/login" className="auth-link ml-1 text-white">
-            立即登录
-          </Link>
-        </div>
-      </GlassSection>
-    </GlassLayout>
+      </div>
+    </div>
   )
 }

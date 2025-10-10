@@ -6,16 +6,12 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles, MessageCircle, Shield } from 'lucide-react'
 
-import '@/styles/auth.css'
+import '@/styles/auth-modern.css'
 
-import { Illustration3D } from '@/components/auth/Illustration3D'
-import { FloatingGroup } from '@/components/auth/FloatingDecoration'
-import { GlassLayout, GlassSection } from '@/components/layout/GlassLayout'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Illustration3DModern } from '@/components/auth/Illustration3DModern'
+import { FloatingElementsModern } from '@/components/auth/FloatingElementsModern'
 import { useToast } from '@/hooks/use-toast'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -28,25 +24,23 @@ type LoginForm = z.infer<typeof loginSchema>
 
 function AuthLoading({ title, description }: { title: string; description?: string }) {
   return (
-    <GlassLayout
-      preset="minimal"
-      disableOrbs
-      className="min-h-screen"
-      contentClassName="max-w-md"
-    >
-      <GlassSection glassStrength="soft" contentClassName="items-center gap-4 text-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <div className="space-y-1">
-          <p className="text-base font-medium text-white/90">{title}</p>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+    <div className="auth-modern-container">
+      <div className="auth-modern-card" style={{ maxWidth: '400px' }}>
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-[#6B9EFF]" />
+          <div className="space-y-2 text-center">
+            <p className="text-base font-medium text-[#2C2C2C]">{title}</p>
+            {description && <p className="text-sm text-[#8B8B8B]">{description}</p>}
+          </div>
         </div>
-      </GlassSection>
-    </GlassLayout>
+      </div>
+    </div>
   )
 }
 
 function LoginInner() {
   const [showPassword, setShowPassword] = useState(false)
+  const [rememberMe, setRememberMe] = useState(false)
   const { signIn, loading, user, initialized } = useAuthStore()
   const { toast } = useToast()
   const router = useRouter()
@@ -66,16 +60,6 @@ function LoginInner() {
       password: '',
     },
   })
-
-  const illustration = useMemo(
-    () => (
-      <div className="relative flex h-full items-center justify-center">
-        <Illustration3D type="login" />
-        <FloatingGroup />
-      </div>
-    ),
-    []
-  )
 
   const onSubmit = async (data: LoginForm) => {
     const { error } = await signIn(data.email, data.password)
@@ -105,112 +89,142 @@ function LoginInner() {
   }
 
   return (
-    <GlassLayout
-      preset="hero"
-      className="min-h-screen"
-      contentClassName="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-start"
-      illustration={illustration}
-    >
-      <GlassSection
-        title="拾光集 · 创作登陆站"
-        description="登录后即可同步 AI 灵感、日记与多媒体素材，让灵感从指尖到舞台都井然有序。"
-        glassStrength="soft"
-      >
-        <div className="grid gap-4 text-sm text-white/80">
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>跨终端同步写作、图像、音乐创意，随时切换到最专注的工作状态。</p>
-          </div>
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>启用时间胶囊、创意看板与数据洞察，追踪每一次灵感迭代。</p>
-          </div>
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-1 h-4 w-4 text-primary" />
-            <p>即将上线的协同写作、音图联动模块会第一时间向登录用户开放体验。</p>
-          </div>
-        </div>
-      </GlassSection>
+    <div className="auth-modern-container">
+      {/* 浮动装饰元素 */}
+      <FloatingElementsModern />
 
-      <GlassSection title="账号登录" glassStrength="soft" contentClassName="gap-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">邮箱地址</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input
-                        type="email"
-                        className="auth-input pl-11"
-                        placeholder="name@example.com"
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+      <div className="auth-modern-layout">
+        {/* 左侧3D插画 */}
+        <div className="illustration-modern-section">
+          <Illustration3DModern type="login" animated />
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm text-white/80">密码</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
-                      <Input
-                        type={showPassword ? 'text' : 'password'}
-                        className="auth-input pl-11 pr-12"
-                        placeholder="请输入登录密码"
-                        {...field}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-0 text-white/60 hover:bg-transparent"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="h-4 w-4 rounded border-white/30 bg-white/10" />
-                <span>记住登录状态</span>
-              </label>
-              <Link href="/forgot-password" className="auth-link">忘记密码？</Link>
+          {/* 左侧说明文字 */}
+          <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
+            <h3 className="text-2xl font-bold mb-4 text-[#2C2C2C]">欢迎回到拾光集</h3>
+            <div className="space-y-3 text-sm text-[#8B8B8B]">
+              <div className="flex items-center gap-2 justify-center">
+                <Sparkles className="w-4 h-4 text-[#6B9EFF]" />
+                <span>智能日记，记录美好时光</span>
+              </div>
+              <div className="flex items-center gap-2 justify-center">
+                <Shield className="w-4 h-4 text-[#6B9EFF]" />
+                <span>数据安全，隐私保护</span>
+              </div>
+              <div className="flex items-center gap-2 justify-center">
+                <MessageCircle className="w-4 h-4 text-[#6B9EFF]" />
+                <span>AI助手，陪伴成长</span>
+              </div>
             </div>
-
-            <Button type="submit" className="btn-gradient h-11 w-full" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {loading ? '正在登录...' : '登录'}
-            </Button>
-          </form>
-        </Form>
-
-        <div className="text-center text-sm text-muted-foreground">
-          还沒有账号？
-          <Link href="/register" className="auth-link ml-1 text-white">
-            立即注册
-          </Link>
+          </div>
         </div>
-      </GlassSection>
-    </GlassLayout>
+
+        {/* 右侧登录表单 */}
+        <div className="form-modern-section">
+          <div className="auth-modern-card">
+            <h1 className="auth-modern-title">用户登录</h1>
+            <p className="auth-modern-subtitle">欢迎登录拾光集</p>
+
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              {/* 邮箱输入 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">邮箱地址</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    type="email"
+                    className={`input-modern-field ${form.formState.errors.email ? 'error' : ''}`}
+                    placeholder="请输入邮箱地址"
+                    {...form.register('email')}
+                  />
+                  <Mail className="input-modern-icon w-5 h-5" />
+                </div>
+                {form.formState.errors.email && (
+                  <p className="input-modern-error">{form.formState.errors.email.message}</p>
+                )}
+              </div>
+
+              {/* 密码输入 */}
+              <div className="input-modern-group">
+                <label className="input-modern-label">密码</label>
+                <div className="input-modern-wrapper">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    className={`input-modern-field pr-12 ${form.formState.errors.password ? 'error' : ''}`}
+                    placeholder="请输入密码"
+                    {...form.register('password')}
+                  />
+                  <Lock className="input-modern-icon w-5 h-5" />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                {form.formState.errors.password && (
+                  <p className="input-modern-error">{form.formState.errors.password.message}</p>
+                )}
+              </div>
+
+              {/* 记住登录 & 忘记密码 */}
+              <div className="remember-modern-group">
+                <label className="remember-modern-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  <span>记住登录状态</span>
+                </label>
+                <Link href="/forgot-password" className="btn-modern-text">
+                  忘记密码？
+                </Link>
+              </div>
+
+              {/* 登录按钮 */}
+              <button
+                type="submit"
+                className="btn-modern-primary"
+                disabled={loading}
+              >
+                {loading && <Loader2 className="inline-block w-4 h-4 mr-2 animate-spin" />}
+                {loading ? '正在登录...' : '登录'}
+              </button>
+
+              {/* 分割线 */}
+              <div className="divider-modern">
+                <span>或</span>
+              </div>
+
+              {/* 第三方登录 */}
+              <div className="third-party-modern">
+                <button type="button" className="btn-modern-social">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#07C160">
+                    <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18z"/>
+                    <path d="M24 14.471c0 3.317-3.324 6.005-7.42 6.005-.758 0-1.48-.094-2.166-.266a.722.722 0 0 0-.582.082l-1.626.961a.272.272 0 0 1-.14.045.241.241 0 0 1-.243-.247c0-.06.024-.119.04-.178l.333-1.258a.492.492 0 0 0-.178-.555c-1.535-1.139-2.517-2.844-2.517-4.72 0-3.317 3.324-6.005 7.42-6.005s7.42 2.688 7.42 6.005zm-11.44-1.888a.982.982 0 0 0-.98.988c0 .545.44.987.98.987a.982.982 0 0 0 .98-.987.982.982 0 0 0-.98-.988zm4.86 0a.982.982 0 0 0-.98.988c0 .545.44.987.98.987a.982.982 0 0 0 .98-.987.982.982 0 0 0-.98-.988z"/>
+                  </svg>
+                  <span>微信登录</span>
+                </button>
+                <button type="button" className="btn-modern-social">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1296DB">
+                    <path d="M18.574 13.711a.91.91 0 0 0 .898-.898c0-.498-.399-.898-.898-.898s-.898.4-.898.898c0 .5.4.898.898.898zm-4.425 0a.91.91 0 0 0 .898-.898c0-.498-.4-.898-.898-.898-.5 0-.898.4-.898.898 0 .5.399.898.898.898zm6.567 5.04a.347.347 0 0 0-.172.37c0 .048 0 .097.025.147.098.417.294 1.081.294 1.106 0 .073.025.122.025.172a.22.22 0 0 1-.221.22c-.05 0-.074-.024-.123-.048l-1.449-.836a.799.799 0 0 0-.344-.098c-.073 0-.147 0-.196.024-.688.197-1.4.295-2.161.295-3.66 0-6.607-2.457-6.607-5.505 0-3.047 2.947-5.505 6.607-5.505 3.659 0 6.606 2.458 6.606 5.505 0 1.647-.884 3.146-2.284 4.154zM16.674 8.099a9.112 9.112 0 0 0-.28-.05 8.074 8.074 0 0 0-1.964-.098c-3.953.293-6.975 3.293-7.265 7.123-.05.541-.05 1.081.022 1.622a.457.457 0 0 0 .196-.049 6.203 6.203 0 0 0 1.253-.516c.03-.02.062-.04.093-.06a7.77 7.77 0 0 1-.882-3.585c0-2.844 2.293-5.333 5.774-6.273a.708.708 0 0 1 .172-.05c.05 0 .098-.024.147-.024.822-.147 1.646-.197 2.53-.197.216 0 .417 0 .612.025h.027a9.723 9.723 0 0 0-.44-2.08.143.143 0 0 1 .049-.172.141.141 0 0 1 .172.048c1.67 2.04 1.84 4.686 1.424 6.58.049.024.098.073.147.097a.627.627 0 0 0 .196.074c.123.024.246.05.344.098.197-.647.246-1.4.246-2.137-.05-4.367-3.487-7.843-7.795-7.892h-.123zM12.079 4.93a.347.347 0 0 0-.346.346.347.347 0 1 0 .346-.346z"/>
+                  </svg>
+                  <span>QQ登录</span>
+                </button>
+              </div>
+
+              {/* 注册入口 */}
+              <div className="auth-modern-footer">
+                还没有账号？
+                <Link href="/register" className="auth-modern-link ml-1">
+                  立即注册
+                </Link>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 

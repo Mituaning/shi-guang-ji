@@ -1,0 +1,636 @@
+/* ===========================
+   现代化3D认证页面样式
+   =========================== */
+
+@import './variables.css';
+
+/* ===== 页面容器 ===== */
+.auth-modern-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-gradient);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== 双栏布局 ===== */
+.auth-modern-layout {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: var(--spacing-3xl);
+  padding: var(--spacing-xl);
+  align-items: center;
+}
+
+/* ===== 插画区域 ===== */
+.illustration-modern-section {
+  position: relative;
+  height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInUp var(--duration-slower) var(--ease-out);
+}
+
+/* ===== 表单区域 ===== */
+.form-modern-section {
+  position: relative;
+  z-index: var(--z-card);
+}
+
+/* ===== 认证卡片 ===== */
+.auth-modern-card {
+  width: 100%;
+  max-width: var(--card-width);
+  background: var(--card-white);
+  border-radius: var(--radius-xl);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  animation: fadeInUp var(--duration-slow) var(--ease-out);
+  transition: all var(--duration-normal) var(--ease-in-out);
+}
+
+.auth-modern-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* ===== 标题样式 ===== */
+.auth-modern-title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+  text-align: center;
+}
+
+.auth-modern-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ===== 输入组样式 ===== */
+.input-modern-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.input-modern-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.input-modern-wrapper {
+  position: relative;
+}
+
+.input-modern-field {
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 var(--spacing-lg);
+  padding-left: var(--spacing-2xl);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  transition: all var(--duration-normal) var(--ease-in-out);
+  outline: none;
+}
+
+.input-modern-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-modern-field:hover {
+  background: var(--input-bg-hover);
+}
+
+.input-modern-field:focus {
+  background: var(--input-bg-focus);
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.input-modern-icon {
+  position: absolute;
+  left: var(--spacing-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  transition: color var(--duration-normal) var(--ease-in-out);
+}
+
+.input-modern-field:focus ~ .input-modern-icon {
+  color: var(--accent-blue);
+}
+
+/* ===== 按钮样式 ===== */
+.btn-modern-primary {
+  width: 100%;
+  height: var(--button-height);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--button-gradient);
+  color: var(--text-white);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--duration-normal) var(--ease-in-out);
+  box-shadow: var(--shadow-blue);
+}
+
+.btn-modern-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--duration-slow);
+}
+
+.btn-modern-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-blue-hover);
+  background: var(--button-gradient-hover);
+}
+
+.btn-modern-primary:hover::before {
+  left: 100%;
+}
+
+.btn-modern-primary:active {
+  transform: translateY(0);
+}
+
+.btn-modern-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-modern-text {
+  color: var(--accent-blue);
+  background: none;
+  border: none;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-in-out);
+  text-decoration: none;
+}
+
+.btn-modern-text:hover {
+  color: var(--accent-blue-dark);
+  text-decoration: underline;
+}
+
+/* ===== 密码强度指示器 ===== */
+.password-strength-modern {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+}
+
+.strength-modern-item {
+  flex: 1;
+  height: 3px;
+  background: var(--border-light);
+  border-radius: 2px;
+  transition: background var(--duration-normal) var(--ease-in-out);
+}
+
+.strength-modern-item.active.weak {
+  background: var(--error-color);
+}
+
+.strength-modern-item.active.medium {
+  background: var(--warning-color);
+}
+
+.strength-modern-item.active.strong {
+  background: var(--success-color);
+}
+
+/* ===== 验证码输入组 ===== */
+.verification-modern-group {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.verification-modern-input {
+  flex: 1;
+}
+
+.btn-modern-send-code {
+  min-width: 120px;
+  height: var(--input-height);
+  padding: 0 var(--spacing-lg);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  background: var(--card-white);
+  color: var(--accent-blue);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-in-out);
+}
+
+.btn-modern-send-code:hover:not(:disabled) {
+  background: var(--accent-blue);
+  color: var(--text-white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-blue);
+}
+
+.btn-modern-send-code:disabled {
+  background: var(--input-bg);
+  border-color: var(--border-light);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== 分割线 ===== */
+.divider-modern {
+  position: relative;
+  margin: var(--spacing-xl) 0;
+  text-align: center;
+}
+
+.divider-modern::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+}
+
+.divider-modern span {
+  position: relative;
+  padding: 0 var(--spacing-md);
+  background: var(--card-white);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ===== 第三方登录 ===== */
+.third-party-modern {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+.btn-modern-social {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  height: var(--button-height);
+  padding: 0 var(--spacing-lg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--card-white);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-in-out);
+}
+
+.btn-modern-social:hover {
+  border-color: var(--accent-blue);
+  background: var(--input-bg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ===== 链接样式 ===== */
+.auth-modern-link {
+  color: var(--accent-blue);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-in-out);
+}
+
+.auth-modern-link:hover {
+  color: var(--accent-blue-dark);
+  text-decoration: underline;
+}
+
+.auth-modern-footer {
+  text-align: center;
+  margin-top: var(--spacing-xl);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* ===== 记住登录 ===== */
+.remember-modern-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+}
+
+.remember-modern-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.remember-modern-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--card-white);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-in-out);
+}
+
+.remember-modern-checkbox input[type="checkbox"]:checked {
+  background: var(--button-gradient);
+  border-color: var(--accent-blue);
+}
+
+/* ===== 协议同意 ===== */
+.agreement-modern-group {
+  margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.agreement-modern-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.agreement-modern-checkbox input[type="checkbox"] {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ===== 错误提示 ===== */
+.input-modern-error {
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: var(--error-color);
+  animation: shake var(--duration-slow) var(--ease-in-out);
+}
+
+.input-modern-field.error {
+  border-color: var(--error-color);
+  background: var(--error-bg);
+}
+
+/* ===== 成功/错误消息 ===== */
+.message-modern {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  animation: fadeInUp var(--duration-normal) var(--ease-out);
+}
+
+.message-modern.success {
+  background: var(--success-bg);
+  color: var(--success-color);
+  border: 1px solid var(--success-color);
+}
+
+.message-modern.error {
+  background: var(--error-bg);
+  color: var(--error-color);
+  border: 1px solid var(--error-color);
+}
+
+/* ===== 3D装饰元素 ===== */
+.floating-modern-element {
+  position: absolute;
+  pointer-events: none;
+  z-index: var(--z-decoration);
+}
+
+.floating-modern-star {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.floating-modern-cube {
+  animation: float 6s ease-in-out infinite;
+}
+
+.floating-modern-sphere {
+  animation: float-reverse 8s ease-in-out infinite;
+}
+
+/* ===== 背景装饰球 ===== */
+.bg-modern-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.1;
+  pointer-events: none;
+  animation: float-slow 10s ease-in-out infinite;
+}
+
+.bg-modern-orb-1 {
+  top: -20%;
+  right: -10%;
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+}
+
+.bg-modern-orb-2 {
+  bottom: -20%;
+  left: -10%;
+  width: 350px;
+  height: 350px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  animation-delay: 3s;
+}
+
+.bg-modern-orb-3 {
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, var(--warning-color), var(--error-color));
+  transform: translate(-50%, -50%);
+  animation-delay: 5s;
+}
+
+/* ===== 动画定义 ===== */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(20px) rotate(-5deg);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-10px) translateX(5px);
+  }
+  50% {
+    transform: translateY(0) translateX(10px);
+  }
+  75% {
+    transform: translateY(10px) translateX(5px);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(107, 158, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(107, 158, 255, 0.6);
+  }
+}
+
+/* ===== 响应式设计 ===== */
+@media (max-width: 1199px) {
+  .auth-modern-layout {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+  }
+
+  .illustration-modern-section {
+    height: 300px;
+    margin-bottom: var(--spacing-xl);
+  }
+}
+
+@media (max-width: 767px) {
+  .auth-modern-container {
+    padding: var(--spacing-lg);
+    background: var(--card-white);
+  }
+
+  .auth-modern-layout {
+    padding: 0;
+  }
+
+  .illustration-modern-section {
+    display: none;
+  }
+
+  .auth-modern-card {
+    box-shadow: none;
+    padding: var(--card-padding-mobile);
+    background: var(--card-white);
+  }
+
+  .auth-modern-title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .btn-modern-primary {
+    height: var(--button-height-sm);
+  }
+
+  .input-modern-field {
+    height: var(--input-height-sm);
+  }
+
+  .third-party-modern {
+    flex-direction: column;
+  }
+
+  .bg-modern-orb {
+    display: none;
+  }
+}
+
+/* ===== 暗色模式支持 ===== */
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    --primary-purple: #1A1625;
+    --card-white: #2A2438;
+    --text-primary: #F0F0F0;
+    --input-bg: #1E1A2E;
+  }
+}
+
+/* ===== 动画性能优化 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
