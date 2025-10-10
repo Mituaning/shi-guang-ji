@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles, MessageCircle, Shield } from 'lucide-react'
+import Image from 'next/image'
 
 import '@/styles/auth-modern.css'
 
@@ -75,7 +76,7 @@ function LoginInner() {
 
     toast({
       title: '登录成功',
-      description: '欢迎回到拾光集',
+      description: '欢迎回到Tsuki的个人空间',
     })
     router.replace(redirectTo)
   }
@@ -100,7 +101,7 @@ function LoginInner() {
 
           {/* 左侧说明文字 */}
           <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
-            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">欢迎回到拾光集</h3>
+            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">欢迎来到Tsuki的个人空间</h3>
             <div className="space-y-3 text-sm text-[#4A6785]">
               <div className="flex items-center gap-2 justify-center">
                 <Sparkles className="w-4 h-4 text-[#4A90E2]" />
@@ -121,8 +122,21 @@ function LoginInner() {
         {/* 右侧登录表单 */}
         <div className="form-modern-section">
           <div className="auth-modern-card">
+            {/* Tsuki头像Logo */}
+            <div className="flex justify-center mb-6">
+              <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-[#4A90E2] shadow-lg">
+                <Image
+                  src="/tsuki-avatar.jpg"
+                  alt="Tsuki"
+                  fill
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            </div>
+
             <h1 className="auth-modern-title">用户登录</h1>
-            <p className="auth-modern-subtitle">欢迎登录拾光集</p>
+            <p className="auth-modern-subtitle">欢迎来到Tsuki的个人空间</p>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               {/* 邮箱输入 */}

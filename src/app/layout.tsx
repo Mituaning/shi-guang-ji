@@ -16,14 +16,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "拾光集 - 个人生活记录",
+  title: "Tsuki的个人空间 - 个人生活记录",
   description: "记录生活中的美好瞬间，珍藏个人时光",
   manifest: "/manifest.json",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "拾光集",
+    title: "Tsuki的个人空间",
     startupImage: [
       {
         media: "(device-width: 768px) and (device-height: 1024px)",
@@ -36,25 +36,25 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "拾光集",
-    title: "拾光集 - 个人生活记录",
+    siteName: "Tsuki的个人空间",
+    title: "Tsuki的个人空间 - 个人生活记录",
     description: "记录生活中的美好瞬间，珍藏个人时光",
     images: [
       {
         url: "/icon-512.png",
         width: 512,
         height: 512,
-        alt: "拾光集应用图标",
+        alt: "Tsuki的个人空间应用图标",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "拾光集 - 个人生活记录",
+    title: "Tsuki的个人空间 - 个人生活记录",
     description: "记录生活中的美好瞬间，珍藏个人时光",
     images: {
       url: "/icon-512.png",
-      alt: "拾光集应用图标",
+      alt: "Tsuki的个人空间应用图标",
     },
   },
   icons: {

@@ -258,7 +258,7 @@ export class LocationService extends EventEmitter {
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
         {
           headers: {
-            'User-Agent': 'ShiGuangJi/1.0'
+            'User-Agent': 'Tsuki/1.0'
           }
         }
       );

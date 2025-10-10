@@ -70,7 +70,7 @@ export default function PWAUpdatePage() {
           title: 'Windows 更新步骤',
           steps: [
             '打开"设置" → "应用" → "应用和功能"',
-            '搜索"拾光集"',
+            '搜索"Tsuki的个人空间"',
             '点击应用，选择"卸载"',
             '重新访问网站',
             '在浏览器地址栏右侧点击安装图标',
@@ -81,7 +81,7 @@ export default function PWAUpdatePage() {
         return {
           title: 'Android 更新步骤',
           steps: [
-            '长按主屏幕上的"拾光集"图标',
+            '长按主屏幕上的"Tsuki的个人空间"图标',
             '选择"卸载"或拖到顶部删除',
             '打开 Chrome 浏览器',
             '访问应用网站',
@@ -93,7 +93,7 @@ export default function PWAUpdatePage() {
         return {
           title: 'iOS/iPadOS 更新步骤',
           steps: [
-            '长按主屏幕上的"拾光集"图标',
+            '长按主屏幕上的"Tsuki的个人空间"图标',
             '点击左上角的"×"删除',
             '打开 Safari 浏览器',
             '访问应用网站',
@@ -106,7 +106,7 @@ export default function PWAUpdatePage() {
           title: 'macOS 更新步骤',
           steps: [
             '在 Chrome 中访问 chrome://apps',
-            '找到"拾光集"应用',
+            '找到"Tsuki的个人空间"应用',
             '右键选择"从 Chrome 中移除"',
             '重新访问网站',
             '点击地址栏的安装按钮',
@@ -138,7 +138,7 @@ export default function PWAUpdatePage() {
             PWA 应用更新
           </h1>
           <p className="text-muted-foreground">
-            更新您的拾光集应用，获得最新的动漫风格图标和功能改进
+            更新您的Tsuki的个人空间应用，获得最新的动漫风格图标和功能改进
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function PWAUpdatePage() {
             <CheckCircle className="h-4 w-4" />
             <AlertTitle>检测到已安装的 PWA</AlertTitle>
             <AlertDescription>
-              您已经安装了拾光集 PWA 应用。请按照下面的步骤更新到最新版本。
+              您已经安装了Tsuki的个人空间 PWA 应用。请按照下面的步骤更新到最新版本。
             </AlertDescription>
           </Alert>
         ) : (
@@ -156,7 +156,7 @@ export default function PWAUpdatePage() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>未检测到 PWA 安装</AlertTitle>
             <AlertDescription>
-              您似乎还没有安装拾光集 PWA。点击浏览器地址栏的安装按钮即可安装。
+              您似乎还没有安装Tsuki的个人空间 PWA。点击浏览器地址栏的安装按钮即可安装。
             </AlertDescription>
           </Alert>
         )}
@@ -275,7 +275,7 @@ export default function PWAUpdatePage() {
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>Win + I 打开设置</li>
                         <li>选择"应用" → "应用和功能"</li>
-                        <li>搜索"拾光集"</li>
+                        <li>搜索"Tsuki的个人空间"</li>
                         <li>点击三个点 → 卸载</li>
                         <li>重新访问网站安装</li>
                       </ol>
@@ -284,7 +284,7 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">方法 2：通过浏览器管理</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>在 Edge 中访问 edge://apps</li>
-                        <li>找到拾光集应用</li>
+                        <li>找到Tsuki的个人空间应用</li>
                         <li>点击"..." → 卸载</li>
                         <li>重新访问网站安装</li>
                       </ol>
@@ -366,7 +366,7 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">Chrome/Edge PWA 更新</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>在 Chrome 地址栏输入 chrome://apps</li>
-                        <li>找到拾光集</li>
+                        <li>找到Tsuki的个人空间</li>
                         <li>右键 → "从 Chrome 中移除"</li>
                         <li>重新访问网站</li>
                         <li>点击地址栏右侧的安装图标</li>

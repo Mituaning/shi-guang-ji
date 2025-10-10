@@ -8,7 +8,7 @@ import { GlassSection } from '@/components/layout/GlassLayout'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 
 export const metadata: Metadata = {
-  title: '统计分析 | 拾光集',
+  title: '统计分析 | Tsuki的个人空间',
   description: '深入了解你的写作习惯、成长轨迹和成就进度',
 }
 

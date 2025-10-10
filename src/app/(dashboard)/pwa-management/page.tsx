@@ -25,7 +25,7 @@ export default function PWAManagementPage() {
     {
       icon: Download,
       title: '应用安装',
-      description: '将拾光集安装到您的设备',
+      description: '将Tsuki的个人空间安装到您的设备',
       status: isInstalled ? '已安装' : '未安装',
       statusColor: isInstalled ? 'default' : 'secondary',
       action: '查看指南',
@@ -124,7 +124,7 @@ export default function PWAManagementPage() {
               PWA 已安装
             </AlertTitle>
             <AlertDescription className="text-green-700 dark:text-green-500">
-              您可以从主屏幕或应用列表中直接打开拾光集。
+              您可以从主屏幕或应用列表中直接打开Tsuki的个人空间。
             </AlertDescription>
           </Alert>
         )}
@@ -194,7 +194,7 @@ export default function PWAManagementPage() {
               <CardHeader>
                 <CardTitle>离线功能</CardTitle>
                 <CardDescription>
-                  即使没有网络连接，您也可以继续使用拾光集
+                  即使没有网络连接，您也可以继续使用Tsuki的个人空间
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -427,9 +427,9 @@ export default function PWAManagementPage() {
 
                   <Alert>
                     <Info className="h-4 w-4" />
-                    <AlertTitle>拾光集 PWA</AlertTitle>
+                    <AlertTitle>Tsuki的个人空间 PWA</AlertTitle>
                     <AlertDescription>
-                      拾光集完全支持 PWA 标准，为您提供最佳的跨平台体验。
+                      Tsuki的个人空间完全支持 PWA 标准，为您提供最佳的跨平台体验。
                       无论您使用 Windows、Mac、Android 还是 iOS 设备，
                       都能获得一致且流畅的使用体验。
                     </AlertDescription>

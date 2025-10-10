@@ -31,7 +31,7 @@ export const updatePWA = () => {
 
   // 重新加载页面
   setTimeout(() => {
-    window.location.reload(true);
+    window.location.reload();
   }, 1000);
 };
 
@@ -44,7 +44,7 @@ export const reinstallPWAGuide = () => {
 ### Android 设备更新 PWA 图标：
 
 1. **Chrome 浏览器：**
-   - 长按主屏幕上的"拾光集"图标
+   - 长按主屏幕上的"Tsuki的个人空间"图标
    - 选择"卸载"或"删除"
    - 打开 Chrome，访问应用网址
    - 点击菜单（三个点）→"添加到主屏幕"
@@ -65,7 +65,7 @@ export const reinstallPWAGuide = () => {
 ### iOS 设备更新 PWA 图标：
 
 1. **Safari 浏览器：**
-   - 长按主屏幕上的"拾光集"图标
+   - 长按主屏幕上的"Tsuki的个人空间"图标
    - 点击"删除书签"或"移除"
    - 打开 Safari，访问应用网址
    - 点击分享按钮 → "添加到主屏幕"
@@ -85,7 +85,7 @@ export const reinstallPWAGuide = () => {
 
 1. **Chrome/Edge：**
    - 在地址栏输入：chrome://apps 或 edge://apps
-   - 找到"拾光集"
+   - 找到"Tsuki的个人空间"
    - 右键 → 删除
    - 重新访问网站
    - 点击地址栏右侧的安装图标
@@ -121,7 +121,7 @@ export const isPWAInstalled = () => {
 export const promptPWAUpdate = () => {
   if (isPWAInstalled()) {
     const shouldUpdate = confirm(`
-      检测到新版本的拾光集！
+      检测到新版本的Tsuki的个人空间！
 
       新版本包含：
       - 全新的动漫风格图标

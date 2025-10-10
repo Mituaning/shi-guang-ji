@@ -456,7 +456,7 @@ export default function FeaturesPage() {
     >
       <GlassSection
         title="功能中枢"
-        description="浏览拾光集的核心能力，从 AI 创作到时间胶囊，随时探索正在上线与规划中的新功能。"
+        description="浏览Tsuki的个人空间的核心能力，从 AI 创作到时间胶囊，随时探索正在上线与规划中的新功能。"
         glassStrength="soft"
       >
         <div className="grid gap-4 md:grid-cols-3">

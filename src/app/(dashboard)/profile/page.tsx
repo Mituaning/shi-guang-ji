@@ -83,7 +83,7 @@ export default function ProfilePage() {
                 个人资料
               </span>
             }
-            description="管理头像、昵称以及个人简介，完善你的拾光集身份。"
+            description="管理头像、昵称以及个人简介，完善你的Tsuki的个人空间身份。"
             actions={
               !isEditing ? (
                 <Button className="btn-gradient" onClick={() => setIsEditing(true)}>

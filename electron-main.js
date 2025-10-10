@@ -22,7 +22,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js')
     },
     icon: path.join(__dirname, 'public', 'icon.ico'), // 应用图标
-    title: '拾光集 - 个人生活记录应用',
+    title: 'Tsuki - 个人生活记录应用',
     show: false, // 先不显示窗口
   });
 
@@ -143,12 +143,12 @@ function createMenu() {
       label: '帮助',
       submenu: [
         {
-          label: '关于拾光集',
+          label: '关于 Tsuki',
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '关于拾光集',
-              message: '拾光集 - 个人生活记录应用',
+              title: '关于 Tsuki',
+              message: 'Tsuki - 个人生活记录应用',
               detail: '版本: 1.0.0\n\n记录美好生活，珍藏时光记忆。',
               buttons: ['确定']
             });

@@ -103,10 +103,10 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Download className="h-5 w-5 text-primary" />
-            安装拾光集应用
+            安装Tsuki的个人空间应用
           </DialogTitle>
           <DialogDescription>
-            将拾光集安装为独立应用，获得更好的使用体验
+            将Tsuki的个人空间安装为独立应用，获得更好的使用体验
           </DialogDescription>
         </DialogHeader>
 
@@ -114,7 +114,7 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
           <Alert className="border-green-500 bg-green-50">
             <Check className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-800">
-              太棒了！您已经安装了拾光集应用。
+              太棒了！您已经安装了Tsuki的个人空间应用。
             </AlertDescription>
           </Alert>
         ) : (

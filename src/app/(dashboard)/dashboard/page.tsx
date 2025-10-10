@@ -218,7 +218,7 @@ export default function DashboardPage() {
           >
             <OrbLayer preset="dashboard" disableAnimations className="absolute inset-0 z-0 opacity-90" />
             <div className="relative z-10 space-y-5">
-              <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Shi Guang Ji Dashboard</p>
+              <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Tsuki Dashboard</p>
               <h1 className="text-4xl font-semibold leading-snug text-gradient-primary md:text-5xl">
                 欢迎回来，{profile?.username || user?.email?.split('@')[0] || '时光记录者'}
               </h1>

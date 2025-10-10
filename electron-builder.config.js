@@ -1,6 +1,6 @@
 module.exports = {
-  appId: "com.shiguangji.app",
-  productName: "拾光集",
+  appId: "com.tsuki.app",
+  productName: "Tsuki",
   directories: {
     output: "dist",
     buildResources: "build"
@@ -32,7 +32,7 @@ module.exports = {
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    shortcutName: "拾光集"
+    shortcutName: "Tsuki"
   },
   // 防止打包 node_modules
   npmRebuild: false,

@@ -114,7 +114,7 @@ export function Header() {
         <div className="mr-4 hidden md:flex">
           <Link href="/dashboard" className="mr-6 flex items-center space-x-2">
             <div className="h-6 w-6 rounded-full bg-primary" />
-            <span className="hidden font-bold sm:inline-block">拾光集</span>
+            <span className="hidden font-bold sm:inline-block">Tsuki</span>
           </Link>
         </div>
 
@@ -132,7 +132,7 @@ export function Header() {
           <SheetContent className="w-full max-w-sm p-0">
             <SheetHeader className="px-6 py-4">
               <SheetTitle>导航菜单</SheetTitle>
-              <SheetDescription>快速访问拾光集的核心功能</SheetDescription>
+              <SheetDescription>快速访问Tsuki的个人空间核心功能</SheetDescription>
             </SheetHeader>
             <div className="space-y-6 px-6 py-4">
               <GlobalSearch

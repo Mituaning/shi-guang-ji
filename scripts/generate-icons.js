@@ -7,7 +7,7 @@ const sharp = require('sharp');
 const path = require('path');
 const fs = require('fs').promises;
 
-const SOURCE_IMAGE = path.join(__dirname, '../public/anime-icon-source.jpg');
+const SOURCE_IMAGE = path.join(__dirname, '../public/tsuki-icon-source.jpg');
 const OUTPUT_DIR = path.join(__dirname, '../public');
 
 // 定义需要生成的图标尺寸
@@ -26,7 +26,7 @@ const ICON_SIZES = [
   // Apple Touch Icon
   { size: 180, name: 'apple-touch-icon.png' },
   // 主图标
-  { size: 512, name: 'shiguangji-icon.png' }
+  { size: 512, name: 'tsuki-icon.png' }
 ];
 
 async function generateIcons() {
@@ -39,7 +39,7 @@ async function generateIcons() {
       console.log('源图片找到:', SOURCE_IMAGE);
     } catch {
       console.error('源图片不存在:', SOURCE_IMAGE);
-      console.log('请确保 anime-icon-source.jpg 文件存在于 public 目录中');
+      console.log('请确保 tsuki-icon-source.jpg 文件存在于 public 目录中');
       return;
     }
 

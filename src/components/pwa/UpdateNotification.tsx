@@ -106,7 +106,7 @@ export function UpdateNotification({ autoShow = true }: UpdateNotificationProps)
                 <span className="text-xs font-normal text-muted-foreground">v1.1.0</span>
               </AlertTitle>
               <AlertDescription className="space-y-2">
-                <p>拾光集有新版本可用，包含全新的动漫风格图标和性能优化。</p>
+                <p>Tsuki的个人空间有新版本可用，包含全新的动漫风格图标和性能优化。</p>
                 <div className="flex gap-2">
                   <Button
                     size="sm"

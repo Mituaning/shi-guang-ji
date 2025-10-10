@@ -2,9 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
-const pngToIco = require('png-to-ico').default || require('png-to-ico');
 const publicDir = path.join(__dirname, '..', 'public');
-const src = path.join(publicDir, 'shiguangji-icon.png');
+const src = path.join(publicDir, 'tsuki-icon.png');
 
 async function ensureSquare(input) {
   const img = sharp(input);
@@ -21,6 +20,11 @@ async function ensureSquare(input) {
   return sharp(buf);
 }
 
+async function loadPngToIco() {
+  const mod = await import('png-to-ico');
+  return mod.default || mod;
+}
+
 async function main() {
   if (!fs.existsSync(src)) {
     console.error('Source PNG not found at', src);
@@ -28,6 +32,7 @@ async function main() {
   }
   const sizes = [16, 24, 32, 48, 64, 128, 256, 512];
   const base = await ensureSquare(src);
+  const pngToIco = await loadPngToIco();
 
   // Write multi-size PNGs
   for (const s of sizes) {

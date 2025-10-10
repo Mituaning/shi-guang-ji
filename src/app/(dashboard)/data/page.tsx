@@ -8,8 +8,8 @@ import { GlassSection } from '@/components/layout/GlassLayout'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 
 export const metadata: Metadata = {
-  title: '数据管理 | 拾光集',
-  description: '导出、导入和备份你的拾光集数据',
+  title: '数据管理 | Tsuki的个人空间',
+  description: '导出、导入和备份你的Tsuki的个人空间数据',
 }
 
 export const viewport: Viewport = {
@@ -28,7 +28,7 @@ export default function DataPage() {
         <div className="relative z-10 flex flex-col gap-10">
           <GlassSection
             title="数据管理中心"
-            description="导出、导入与备份拾光集数据，保障重要内容安全。"
+            description="导出、导入与备份Tsuki的个人空间数据，保障重要内容安全。"
             glassStrength="soft"
           >
             <p className="text-sm text-muted-foreground md:text-base">

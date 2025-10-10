@@ -31,7 +31,7 @@ const ShareCardGenerator: React.FC<ShareCardGeneratorProps> = ({
     template: 'classic',
     title: initialTitle || '时光记忆',
     content: initialContent || '记录生活中的美好瞬间，让每一个时刻都值得珍藏。',
-    author: '拾光集',
+    author: 'Tsuki的个人空间',
     date: new Date().toLocaleDateString('zh-CN'),
     location: '上海',
     weather: '晴天',

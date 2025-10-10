@@ -131,7 +131,7 @@ export default function GlassDemoPage() {
                   </div>
                   <div className="glass-surface p-6">
                     <label className="text-sm text-muted-foreground">邮箱</label>
-                    <input className="auth-input mt-2" defaultValue="demo@shiguang.app" />
+                    <input className="auth-input mt-2" defaultValue="demo@tsuki.app" />
                   </div>
                   <div className="glass-surface p-6 md:col-span-2">
                     <label className="text-sm text-muted-foreground">个人简介</label>

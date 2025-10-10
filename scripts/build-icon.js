@@ -1,7 +1,10 @@
 /* Icon build script: normalize PNG to square canvas and output multi-size PNGs + ICO */
 const fs = require('fs');
 const path = require('path');
-const pngToIco = require('png-to-ico');
+async function getPngToIco() {
+  const mod = await import('png-to-ico');
+  return mod.default || mod;
+}
 
 async function getJimp() {
   // Jimp has different entry points depending on version; normalize here
@@ -22,7 +25,7 @@ async function getJimp() {
 async function main() {
   const Jimp = await getJimp();
   const publicDir = path.join(__dirname, '..', 'public');
-  const srcPng = path.join(publicDir, 'shiguangji-icon.png');
+  const srcPng = path.join(publicDir, 'tsuki-icon.png');
   if (!fs.existsSync(srcPng)) {
     console.error('Source PNG not found:', srcPng);
     process.exit(1);
@@ -48,6 +51,7 @@ async function main() {
   // Generate ICO from recommended sizes (16, 32, 48, 256)
   const icoPath = path.join(publicDir, 'icon.ico');
   const pick = [16, 32, 48, 256].map(s => path.join(publicDir, `icon-${s}.png`));
+  const pngToIco = await getPngToIco();
   const icoBuf = await pngToIco(pick);
   fs.writeFileSync(icoPath, icoBuf);
   console.log('Wrote', icoPath);

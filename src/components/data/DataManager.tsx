@@ -89,7 +89,7 @@ export function DataManager({ className }: DataManagerProps) {
             <CardTitle className="text-2xl bg-gradient-text">数据管理中心</CardTitle>
           </div>
           <CardDescription>
-            导出、导入和备份你的拾光集数据
+            导出、导入和备份你的Tsuki的个人空间数据
           </CardDescription>
         </CardHeader>
         
@@ -311,7 +311,7 @@ function ExportPanel({
           <div className="space-y-2">
             <label className="text-sm font-medium">自定义文件名（可选）</label>
             <Input
-              placeholder={`拾光集-导出-${format(new Date(), 'yyyy-MM-dd')}`}
+              placeholder={`Tsuki的个人空间-导出-${format(new Date(), 'yyyy-MM-dd')}`}
               value={customFilename}
               onChange={(e) => setCustomFilename(e.target.value)}
             />

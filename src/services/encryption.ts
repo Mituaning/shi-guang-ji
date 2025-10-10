@@ -234,7 +234,7 @@ export class BiometricAuth {
     const publicKey: PublicKeyCredentialCreationOptions = {
       challenge,
       rp: {
-        name: '拾光集',
+        name: 'Tsuki的个人空间',
         id: window.location.hostname
       },
       user: {

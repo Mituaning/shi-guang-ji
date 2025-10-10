@@ -1,7 +1,7 @@
 {
-  "name": "拾光集",
-  "short_name": "拾光集",
-  "description": "记录美好时光的个人生活记录应用",
+  "name": "Tsuki",
+  "short_name": "Tsuki",
+  "description": "Tsuki - 记录美好时光的个人生活记录应用",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
@@ -115,14 +115,14 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "拾光集桌面版首页"
+      "label": "Tsuki桌面版首页"
     },
     {
       "src": "/screenshots/mobile-1.png",
       "sizes": "360x640",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "拾光集手机版首页"
+      "label": "Tsuki手机版首页"
     }
   ],
   "shortcuts": [

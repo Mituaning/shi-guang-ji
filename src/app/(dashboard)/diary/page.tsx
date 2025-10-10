@@ -193,7 +193,7 @@ export default function DiaryPage() {
                   <BookOpen className="h-12 w-12 text-primary" />
                   <p className="text-lg font-medium text-gradient-primary">还没有日记</p>
                   <p className="text-sm text-muted-foreground">
-                    现在就写下第一篇，开启拾光之旅。
+                    现在就写下第一篇，开启 Tsuki 的旅程。
                   </p>
                   <Button className="btn-gradient" asChild>
                     <Link href="/diary/new">
