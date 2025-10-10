@@ -12,6 +12,7 @@ import {
   Video,
   Volume2,
   FileText,
+  AlertCircle,
 } from 'lucide-react'
 
 import '@/styles/auth.css'
@@ -22,6 +23,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { FileUpload } from '@/components/media/FileUpload'
 import { MediaGrid } from '@/components/media/MediaGrid'
 import { MediaPreviewDialog } from '@/components/media/MediaPreviewDialog'
@@ -44,6 +46,7 @@ export default function MediaPage() {
   const {
     mediaFiles,
     loading,
+    error,
     searchQuery,
     selectedType,
     currentPage,
@@ -54,6 +57,7 @@ export default function MediaPage() {
     filterByType,
     deleteFile,
     setSearchQuery,
+    setError,
     nextPage,
     prevPage,
   } = useMediaStore()
@@ -225,6 +229,26 @@ export default function MediaPage() {
               </p>
             )}
           </GlassSection>
+
+          {/* 错误提示 */}
+          {error && (
+            <Alert variant="destructive" className="mb-6">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>媒体库错误</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => {
+                  setError(null)
+                  getMediaFiles()
+                }}
+              >
+                重试
+              </Button>
+            </Alert>
+          )}
 
           <GlassSection title="文件列表" description="点击卡片即可进入灯箱预览，支持键盘左右键切换。">
             <div className={cn('min-h-[280px] rounded-[28px] border border-white/15 p-2', loading && 'animate-pulse')}>

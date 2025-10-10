@@ -2,6 +2,95 @@ import { create } from 'zustand'
 import { supabase } from '@/lib/supabase'
 import { MediaFile, MediaFileCreate, MediaFileUpdate } from '@/types/database'
 
+// 导出一些有用的工具函数
+export const mediaUtils = {
+  // 格式化文件大小
+  formatFileSize: (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes'
+    const k = 1024
+    const sizes = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  },
+
+  // 获取文件类型图标
+  getFileTypeIcon: (mimeType: string): string => {
+    if (mimeType.startsWith('image/')) return '🖼️'
+    if (mimeType.startsWith('video/')) return '🎥'
+    if (mimeType.startsWith('audio/')) return '🎵'
+    if (mimeType.includes('pdf')) return '📄'
+    if (mimeType.includes('word')) return '📝'
+    if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return '📊'
+    if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) return '📈'
+    return '📁'
+  },
+
+  // 检查是否为图片
+  isImage: (mimeType: string): boolean => {
+    return mimeType.startsWith('image/')
+  },
+
+  // 检查是否为视频
+  isVideo: (mimeType: string): boolean => {
+    return mimeType.startsWith('video/')
+  },
+
+  // 检查是否为音频
+  isAudio: (mimeType: string): boolean => {
+    return mimeType.startsWith('audio/')
+  },
+
+  // 获取文件扩展名
+  getFileExtension: (filename: string): string => {
+    return filename.split('.').pop()?.toLowerCase() || ''
+  },
+
+  formatDateTime: (isoString: string): string => {
+    try {
+      return new Date(isoString).toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      })
+    } catch {
+      return isoString
+    }
+  },
+
+  formatDuration: (seconds: number): string => {
+    if (!Number.isFinite(seconds)) return '未知'
+    const totalSeconds = Math.max(0, Math.floor(seconds))
+    const hrs = Math.floor(totalSeconds / 3600)
+    const mins = Math.floor((totalSeconds % 3600) / 60)
+    const secs = totalSeconds % 60
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    }
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+  },
+
+  // 根据 MIME 类型获取分类
+  getFileCategory: (mimeType: string | undefined): 'image' | 'video' | 'audio' | 'document' | 'other' => {
+    const value = (mimeType || '').toLowerCase()
+    if (value.startsWith('image/')) return 'image'
+    if (value.startsWith('video/')) return 'video'
+    if (value.startsWith('audio/')) return 'audio'
+    if (
+      value.includes('pdf') ||
+      value.includes('msword') ||
+      value.includes('officedocument') ||
+      value.includes('rtf') ||
+      value.includes('text/')
+    ) {
+      return 'document'
+    }
+    return 'other'
+  },
+}
+
 interface MediaState {
   mediaFiles: MediaFile[]
   currentFile: MediaFile | null
@@ -242,6 +331,14 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
     try {
       set({ loading: true, error: null })
 
+      // 获取当前用户
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        console.error('媒体库：用户未登录')
+        set({ error: '请先登录才能访问媒体库' })
+        return
+      }
+
       const { pageSize } = get()
       const from = (page - 1) * pageSize
       const to = from + pageSize - 1
@@ -249,6 +346,7 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
       let query = supabase
         .from('media_files')
         .select('*', { count: 'exact' })
+        .eq('user_id', user.id)  // 添加用户过滤
         .order('created_at', { ascending: false })
         .range(from, to)
 
@@ -275,7 +373,8 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
       const { data, error, count } = await query
 
       if (error) {
-        set({ error: error.message })
+        console.error('获取媒体文件失败:', error)
+        set({ error: error.message || '获取媒体文件失败' })
         return
       }
 
@@ -288,6 +387,7 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
       })
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '获取媒体文件失败'
+      console.error('媒体库错误:', error)
       set({ error: errorMessage })
     } finally {
       set({ loading: false })
@@ -379,93 +479,4 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
     const { searchQuery, selectedType } = get()
     get().getMediaFiles(page, searchQuery, selectedType)
   },
-}))
-
-// 导出一些有用的工具函数
-export const mediaUtils = {
-  // 格式化文件大小
-  formatFileSize: (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes'
-    const k = 1024
-    const sizes = ['Bytes', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-  },
-
-  // 获取文件类型图标
-  getFileTypeIcon: (mimeType: string): string => {
-    if (mimeType.startsWith('image/')) return '🖼️'
-    if (mimeType.startsWith('video/')) return '🎥'
-    if (mimeType.startsWith('audio/')) return '🎵'
-    if (mimeType.includes('pdf')) return '📄'
-    if (mimeType.includes('word')) return '📝'
-    if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return '📊'
-    if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) return '📈'
-    return '📁'
-  },
-
-  // 检查是否为图片
-  isImage: (mimeType: string): boolean => {
-    return mimeType.startsWith('image/')
-  },
-
-  // 检查是否为视频
-  isVideo: (mimeType: string): boolean => {
-    return mimeType.startsWith('video/')
-  },
-
-  // 检查是否为音频
-  isAudio: (mimeType: string): boolean => {
-    return mimeType.startsWith('audio/')
-  },
-
-  // 获取文件扩展名
-  getFileExtension: (filename: string): string => {
-    return filename.split('.').pop()?.toLowerCase() || ''
-  },
-
-  formatDateTime: (isoString: string): string => {
-    try {
-      return new Date(isoString).toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      })
-    } catch {
-      return isoString
-    }
-  },
-
-  formatDuration: (seconds: number): string => {
-    if (!Number.isFinite(seconds)) return '未知'
-    const totalSeconds = Math.max(0, Math.floor(seconds))
-    const hrs = Math.floor(totalSeconds / 3600)
-    const mins = Math.floor((totalSeconds % 3600) / 60)
-    const secs = totalSeconds % 60
-    if (hrs > 0) {
-      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-    }
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-  },
-
-  // 根据 MIME 类型获取分类
-  getFileCategory: (mimeType: string | undefined): 'image' | 'video' | 'audio' | 'document' | 'other' => {
-    const value = (mimeType || '').toLowerCase()
-    if (value.startsWith('image/')) return 'image'
-    if (value.startsWith('video/')) return 'video'
-    if (value.startsWith('audio/')) return 'audio'
-    if (
-      value.includes('pdf') ||
-      value.includes('msword') ||
-      value.includes('officedocument') ||
-      value.includes('rtf') ||
-      value.includes('text/')
-    ) {
-      return 'document'
-    }
-    return 'other'
-  },
-}
+})
