@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { useToast } from '@/hooks/use-toast'
+import { cn } from '@/lib/utils'
 import { 
   MoreVertical, 
   Download, 
@@ -32,6 +33,7 @@ interface MediaGridProps {
   selectable?: boolean
   selectedFiles?: MediaFile[]
   onSelectionChange?: (files: MediaFile[]) => void
+  className?: string
 }
 
 export function MediaGrid({
@@ -41,6 +43,7 @@ export function MediaGrid({
   selectable = false,
   selectedFiles = [],
   onSelectionChange,
+  className,
 }: MediaGridProps) {
   const [deleteFile, setDeleteFile] = useState<MediaFile | null>(null)
   const { toast } = useToast()
@@ -169,7 +172,7 @@ export function MediaGrid({
 
   if (files.length === 0) {
     return (
-      <div className="text-center py-12">
+      <div className={cn('py-12 text-center', className)}>
         <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
         <h3 className="text-lg font-semibold mb-2">暂无文件</h3>
         <p className="text-muted-foreground">
@@ -181,7 +184,12 @@ export function MediaGrid({
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
+          className
+        )}
+      >
         {files.map((file) => {
           const isSelected = selectedFiles.some(f => f.id === file.id)
           

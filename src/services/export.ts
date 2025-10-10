@@ -3,31 +3,120 @@
  * 支持多格式导出、模板系统、批量处理
  */
 
+export type ExportFormat = 'json' | 'csv' | 'pdf' | 'html' | 'markdown' | 'docx';
+
+export interface ExportDateRange {
+  start: Date;
+  end: Date;
+}
+
 export interface ExportOptions {
-  format: 'json' | 'csv' | 'pdf' | 'html' | 'markdown' | 'docx';
+  format: ExportFormat;
   template?: string;
   includeImages?: boolean;
   includeMetadata?: boolean;
-  dateRange?: {
-    start: Date;
-    end: Date;
-  };
+  dateRange?: ExportDateRange;
   categories?: string[];
   compression?: boolean;
+}
+
+export type ExportMetadataPrimitive = string | number | boolean | Date | null;
+export type TemplateMetadataValue = ExportMetadataPrimitive | ExportMetadataPrimitive[];
+
+export type TemplateMetadata = Record<string, TemplateMetadataValue>;
+
+export interface ExportMediaAsset {
+  id?: string;
+  url?: string;
+  data?: string;
+  caption?: string;
+  format?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface ExportRecord {
+  id?: string;
+  date?: string | Date;
+  category?: string;
+  title?: string;
+  subtitle?: string;
+  content?: string;
+  summary?: string;
+  tags?: string[];
+  images?: ExportMediaAsset[];
+  metadata?: TemplateMetadata;
+  [key: string]: unknown;
+}
+
+export type TemplateLayout = 'single-column' | 'grid' | 'timeline';
+
+export type TemplateSectionType = 'header' | 'entry' | 'gallery' | 'statistics' | 'footer' | 'custom';
+
+export type ExportFieldKey = keyof ExportRecord | string;
+
+export interface TemplateField {
+  key: ExportFieldKey;
+  label?: string;
+  format?: 'text' | 'markdown' | 'html' | 'date' | 'list' | 'stat';
+  description?: string;
+}
+
+export interface TemplateSection {
+  id: string;
+  label: string;
+  type: TemplateSectionType;
+  description?: string;
+  fields?: TemplateField[];
+}
+
+export interface TemplateFooter {
+  text?: string;
+  includePageNumber?: boolean;
+  alignment?: 'left' | 'center' | 'right';
+}
+
+export interface TemplateStructure {
+  variant: 'diary' | 'album' | 'yearly-summary' | 'custom';
+  title?: string;
+  description?: string;
+  dateFormat?: string;
+  layout?: TemplateLayout;
+  sections?: TemplateSection[];
+  footer?: TemplateFooter;
+  includeCharts?: boolean;
+  includeDate?: boolean;
+  includeCaption?: boolean;
+  imagesPerPage?: number;
+}
+
+export interface TemplateStyles {
+  fontFamily?: string;
+  fontSize?: string;
+  lineHeight?: string;
+  colors?: {
+    background?: string;
+    text?: string;
+    accent?: string;
+  };
+  spacing?: {
+    section?: number;
+    block?: number;
+  };
 }
 
 export interface ExportTemplate {
   id: string;
   name: string;
   format: string;
-  structure: any;
-  styles?: any;
-  metadata?: any;
+  structure: TemplateStructure;
+  styles?: TemplateStyles;
+  metadata?: TemplateMetadata;
 }
 
 export interface BatchExportTask {
   id: string;
-  items: any[];
+  items: ExportRecord[];
   options: ExportOptions;
   progress: number;
   status: 'pending' | 'processing' | 'completed' | 'failed';
@@ -53,14 +142,51 @@ export class ExportService {
       name: '日记本模板',
       format: 'html',
       structure: {
+        variant: 'diary',
         title: '我的日记',
-        sections: ['header', 'entries', 'footer'],
-        dateFormat: 'YYYY年MM月DD日'
+        description: '适用于日常记录的标准化输出模板',
+        sections: [
+          {
+            id: 'header',
+            label: '页眉',
+            type: 'header',
+            fields: [
+              { key: 'title', label: '标题', format: 'text' },
+              { key: 'date', label: '日期', format: 'date' }
+            ]
+          },
+          {
+            id: 'entries',
+            label: '日记正文',
+            type: 'entry',
+            description: '正文、图片与标签内容',
+            fields: [
+              { key: 'content', label: '正文', format: 'markdown' },
+              { key: 'images', label: '图片', format: 'list' },
+              { key: 'tags', label: '标签', format: 'list' }
+            ]
+          },
+          {
+            id: 'footer',
+            label: '页脚',
+            type: 'footer'
+          }
+        ],
+        dateFormat: 'YYYY年MM月DD日',
+        footer: {
+          includePageNumber: true,
+          alignment: 'center',
+          text: '我的日记'
+        }
       },
       styles: {
         fontFamily: 'serif',
         fontSize: '14pt',
         lineHeight: '1.8'
+      },
+      metadata: {
+        category: 'diary',
+        version: '1.0.0'
       }
     });
 
@@ -70,10 +196,39 @@ export class ExportService {
       name: '相册模板',
       format: 'pdf',
       structure: {
+        variant: 'album',
+        title: '时光影集',
+        description: '以网格排版呈现高质量图像的模板',
         layout: 'grid',
         imagesPerPage: 6,
         includeDate: true,
-        includeCaption: true
+        includeCaption: true,
+        sections: [
+          {
+            id: 'gallery',
+            label: '图集',
+            type: 'gallery',
+            description: '图片集合与附加说明',
+            fields: [
+              { key: 'images', label: '图片列表', format: 'list' },
+              { key: 'content', label: '说明文字', format: 'text' }
+            ]
+          }
+        ],
+        footer: {
+          includePageNumber: true,
+          alignment: 'center',
+          text: '时光影集'
+        }
+      },
+      styles: {
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: '12pt',
+        lineHeight: '1.5'
+      },
+      metadata: {
+        category: 'album',
+        version: '1.0.0'
       }
     });
 
@@ -83,8 +238,55 @@ export class ExportService {
       name: '年度总结模板',
       format: 'markdown',
       structure: {
-        sections: ['overview', 'highlights', 'statistics', 'memories'],
-        includeCharts: true
+        variant: 'yearly-summary',
+        title: '年度总结',
+        description: '用于年度回顾与数据洞察的模版',
+        sections: [
+          {
+            id: 'overview',
+            label: '年度概览',
+            type: 'statistics',
+            fields: [
+              { key: 'summary', label: '概览', format: 'markdown' }
+            ]
+          },
+          {
+            id: 'highlights',
+            label: '年度亮点',
+            type: 'entry',
+            fields: [
+              { key: 'content', label: '亮点内容', format: 'markdown' }
+            ]
+          },
+          {
+            id: 'statistics',
+            label: '关键数据',
+            type: 'statistics'
+          },
+          {
+            id: 'memories',
+            label: '珍贵回忆',
+            type: 'entry',
+            fields: [
+              { key: 'content', label: '回忆内容', format: 'markdown' },
+              { key: 'images', label: '回忆图片', format: 'list' }
+            ]
+          }
+        ],
+        includeCharts: true,
+        footer: {
+          alignment: 'center',
+          text: '年度总结'
+        }
+      },
+      styles: {
+        fontFamily: 'serif',
+        fontSize: '12pt',
+        lineHeight: '1.6'
+      },
+      metadata: {
+        category: 'summary',
+        version: '1.0.0'
       }
     });
   }
@@ -92,7 +294,7 @@ export class ExportService {
   /**
    * 导出为JSON格式
    */
-  async exportToJSON(data: any[], options: ExportOptions): Promise<Blob> {
+  async exportToJSON(data: ExportRecord[], options: ExportOptions): Promise<Blob> {
     const filteredData = this.filterData(data, options);
     const jsonString = JSON.stringify(filteredData, null, 2);
     
@@ -106,7 +308,7 @@ export class ExportService {
   /**
    * 导出为CSV格式
    */
-  async exportToCSV(data: any[], options: ExportOptions): Promise<Blob> {
+  async exportToCSV(data: ExportRecord[], options: ExportOptions): Promise<Blob> {
     const filteredData = this.filterData(data, options);
     
     if (filteredData.length === 0) {
@@ -145,7 +347,7 @@ export class ExportService {
   /**
    * 导出为PDF格式
    */
-  async exportToPDF(data: any[], options: ExportOptions): Promise<Blob> {
+  async exportToPDF(data: ExportRecord[], options: ExportOptions): Promise<Blob> {
     // 动态导入 jsPDF 以减少初始加载大小
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
@@ -226,16 +428,38 @@ export class ExportService {
     }
 
     // 添加页脚
-    if (template?.structure?.footer) {
-      const pageCount = doc.getNumberOfPages ? doc.getNumberOfPages() : (doc as any).internal.pages.length - 1;
+    const footer = template?.structure?.footer;
+    if (footer) {
+      const pageCount = doc.getNumberOfPages ? doc.getNumberOfPages() : (doc as { internal: { pages: unknown[] } }).internal.pages.length - 1;
+      const alignment = footer.alignment ?? 'center';
       for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         doc.setFontSize(10);
+        const footerParts: string[] = [];
+        if (footer.text) {
+          footerParts.push(footer.text);
+        }
+        if (footer.includePageNumber) {
+          footerParts.push(`第 ${i} / ${pageCount} 页`);
+        }
+
+        if (footerParts.length === 0) {
+          continue;
+        }
+
+        const footerText = footerParts.join(' · ');
+        const pageWidth = doc.internal.pageSize.width;
+        const xPosition = alignment === 'left'
+          ? 20
+          : alignment === 'right'
+            ? pageWidth - 20
+            : pageWidth / 2;
+
         doc.text(
-          `页 ${i} / ${pageCount}`,
-          doc.internal.pageSize.width / 2,
+          footerText,
+          xPosition,
           doc.internal.pageSize.height - 10,
-          { align: 'center' }
+          { align: alignment }
         );
       }
     }
@@ -246,7 +470,7 @@ export class ExportService {
   /**
    * 导出为HTML格式
    */
-  async exportToHTML(data: any[], options: ExportOptions): Promise<Blob> {
+  async exportToHTML(data: ExportRecord[], options: ExportOptions): Promise<Blob> {
     const filteredData = this.filterData(data, options);
     const template = options.template ? this.templates.get(options.template) : null;
 
@@ -356,7 +580,7 @@ export class ExportService {
   /**
    * 导出为Markdown格式
    */
-  async exportToMarkdown(data: any[], options: ExportOptions): Promise<Blob> {
+  async exportToMarkdown(data: ExportRecord[], options: ExportOptions): Promise<Blob> {
     const filteredData = this.filterData(data, options);
     const template = options.template ? this.templates.get(options.template) : null;
 
@@ -407,7 +631,7 @@ export class ExportService {
   /**
    * 批量导出
    */
-  async batchExport(items: any[], options: ExportOptions): Promise<string> {
+  async batchExport(items: ExportRecord[], options: ExportOptions): Promise<string> {
     const taskId = this.generateTaskId();
     const task: BatchExportTask = {
       id: taskId,
@@ -516,7 +740,7 @@ export class ExportService {
   /**
    * 私有方法：过滤数据
    */
-  private filterData(data: any[], options: ExportOptions): any[] {
+  private filterData<T extends ExportRecord>(data: T[], options: ExportOptions): T[] {
     let filtered = [...data];
 
     // 按日期范围过滤
@@ -554,11 +778,11 @@ export class ExportService {
    * 私有方法：合并多个Blob
    */
   private async mergeBlobs(blobs: Blob[], format: string): Promise<Blob> {
-    const parts: any[] = [];
-    
+    const parts: BlobPart[] = [];
+
     for (const blob of blobs) {
       const arrayBuffer = await blob.arrayBuffer();
-      parts.push(new Uint8Array(arrayBuffer));
+      parts.push(arrayBuffer);
     }
 
     // 根据格式添加分隔符
@@ -569,7 +793,8 @@ export class ExportService {
       return new Blob([JSON.stringify(merged)], { type: 'application/json' });
     }
 
-    return new Blob(parts, { type: blobs[0].type });
+    const mimeType = blobs[0]?.type || 'application/octet-stream';
+    return new Blob(parts, { type: mimeType });
   }
 
   /**
@@ -603,10 +828,13 @@ export class ExportService {
   /**
    * 私有方法：格式化元数据
    */
-  private formatMetadata(metadata: any): string {
+  private formatMetadata(metadata?: TemplateMetadata): string {
+    if (!metadata) {
+      return '';
+    }
     const lines: string[] = [];
     for (const [key, value] of Object.entries(metadata)) {
-      lines.push(`<strong>${key}:</strong> ${value}`);
+      lines.push(`<strong>${key}:</strong> ${this.stringifyMetadataValue(value)}`);
     }
     return lines.join(' | ');
   }
@@ -614,12 +842,31 @@ export class ExportService {
   /**
    * 私有方法：格式化元数据为Markdown
    */
-  private formatMetadataAsMarkdown(metadata: any): string {
+  private formatMetadataAsMarkdown(metadata?: TemplateMetadata): string {
+    if (!metadata) {
+      return '';
+    }
     const lines: string[] = [];
     for (const [key, value] of Object.entries(metadata)) {
-      lines.push(`**${key}:** ${value}`);
+      lines.push(`**${key}:** ${this.stringifyMetadataValue(value)}`);
     }
     return lines.join('\n') + '\n';
+  }
+
+  private stringifyMetadataValue(value: TemplateMetadataValue): string {
+    if (Array.isArray(value)) {
+      return value.map(item => this.stringifyMetadataValue(item as TemplateMetadataValue)).join(', ');
+    }
+
+    if (value instanceof Date) {
+      return this.formatDate(value);
+    }
+
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    return String(value);
   }
 
   /**

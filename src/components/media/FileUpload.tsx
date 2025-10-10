@@ -9,12 +9,15 @@ import { useToast } from '@/hooks/use-toast'
 import { Upload, X, File, Image as ImageIcon, Video, Music } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { MediaFile } from '@/types/database'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 interface FileUploadProps {
   onUploadComplete?: (files: MediaFile[]) => void
   maxFiles?: number
   acceptedTypes?: string[]
   className?: string
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export function FileUpload({
@@ -22,6 +25,8 @@ export function FileUpload({
   maxFiles = 10,
   acceptedTypes = ['image/*', 'video/*', 'audio/*', 'application/pdf', '.doc', '.docx'],
   className,
+  open,
+  onOpenChange,
 }: FileUploadProps) {
   const [dragActive, setDragActive] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
@@ -178,7 +183,7 @@ export function FileUpload({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
-  return (
+  const content = (
     <div className={cn('space-y-4', className)}>
       {/* 拖拽上传区域 */}
       <Card
@@ -274,4 +279,19 @@ export function FileUpload({
       )}
     </div>
   )
+
+  if (open !== undefined) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-3xl border-none p-0 sm:max-w-4xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>上传文件</DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[80vh] overflow-y-auto p-6">{content}</div>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  return content
 }

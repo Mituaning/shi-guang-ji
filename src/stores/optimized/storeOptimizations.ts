@@ -1,5 +1,6 @@
 // Optimized Store Configuration with selective subscriptions and memory management
 import { StoreApi, UseBoundStore, create } from 'zustand'
+import type { StateCreator } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import { shallow } from 'zustand/shallow'
 
@@ -8,13 +9,16 @@ export interface SlicedStore<T> {
   subscribe: (
     listener: (selectedState: Partial<T>, previousSelectedState: Partial<T>) => void,
     selector?: (state: T) => Partial<T>,
-    options?: { fireImmediately?: boolean; equalityFn?: (a: any, b: any) => boolean }
+    options?: {
+      fireImmediately?: boolean;
+      equalityFn?: (a: Partial<T>, b: Partial<T>) => boolean;
+    }
   ) => () => void
 }
 
 // Create optimized store with selective subscriptions
 export function createOptimizedStore<T>(
-  initializer: (set: any, get: any) => T
+  initializer: StateCreator<T, [], []>
 ): UseBoundStore<StoreApi<T>> {
   return create(subscribeWithSelector(initializer))
 }
@@ -29,22 +33,22 @@ export function useStoreSelector<T, U>(
 }
 
 // Lazy loading wrapper for heavy operations
-export function createLazyAction<T extends any[], R>(
-  loader: () => Promise<any>,
-  action: (...args: [...T, any]) => R
+export function createLazyAction<TArgs extends unknown[], TModule, TResult>(
+  loader: () => Promise<TModule>,
+  action: (module: TModule, ...args: TArgs) => TResult | Promise<TResult>
 ) {
-  let loadedModule: any = null
-  
-  return async (...args: T): Promise<R> => {
+  let loadedModule: TModule | null = null
+
+  return async (...args: TArgs): Promise<TResult> => {
     if (!loadedModule) {
       loadedModule = await loader()
     }
-    return action(...args, loadedModule)
+    return action(loadedModule, ...args)
   }
 }
 
 // Debounced state updates to reduce re-renders
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: unknown[]) => unknown>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
@@ -57,26 +61,31 @@ export function debounce<T extends (...args: any[]) => any>(
 }
 
 // Optimized state persistence with compression
-export interface PersistOptions {
+export interface PersistOptions<TStore> {
   name: string
   version?: number
   compress?: boolean
-  whitelist?: string[]
-  blacklist?: string[]
+  whitelist?: Array<keyof TStore & string>
+  blacklist?: Array<keyof TStore & string>
 }
 
-export function persistStore<T>(
+type WritableStore<T> = {
+  getState: () => T
+  setState: (partial: Partial<T>, replace?: boolean) => void
+}
+
+export function persistStore<T extends object>(
   store: UseBoundStore<StoreApi<T>>,
-  options: PersistOptions
+  options: PersistOptions<T>
 ) {
   const { name, version = 1, compress = true, whitelist, blacklist } = options
   
   // Load state from localStorage
-  const loadState = () => {
+  const loadState = (): T | null => {
     try {
       const saved = localStorage.getItem(`${name}_v${version}`)
       if (saved) {
-        const state = compress ? decompressState(saved) : JSON.parse(saved)
+        const state = compress ? decompressState<T>(saved) : (JSON.parse(saved) as T)
         return filterState(state, whitelist, blacklist)
       }
     } catch (error) {
@@ -99,49 +108,47 @@ export function persistStore<T>(
   // Initialize with saved state
   const savedState = loadState()
   if (savedState) {
-    store.setState(savedState as T)
+    store.setState(savedState)
   }
   
   // Subscribe to state changes
-  store.subscribe(saveState)
+  store.subscribe(() => {
+    saveState(store.getState())
+  })
 }
 
 // Simple state compression (using LZ-string concept)
-function compressState(state: any): string {
+function compressState<T>(state: T): string {
   // In production, use a real compression library like lz-string
   // This is a simplified version
   return btoa(JSON.stringify(state))
 }
 
-function decompressState(compressed: string): any {
+function decompressState<T>(compressed: string): T {
   // In production, use a real compression library
-  return JSON.parse(atob(compressed))
+  return JSON.parse(atob(compressed)) as T
 }
 
 // Filter state based on whitelist/blacklist
-function filterState(
-  state: any,
-  whitelist?: string[],
-  blacklist?: string[]
-): any {
-  if (whitelist) {
-    const filtered: any = {}
-    whitelist.forEach(key => {
-      if (key in state) {
-        filtered[key] = state[key]
-      }
-    })
-    return filtered
+function filterState<T extends object>(
+  state: T,
+  whitelist?: Array<keyof T & string>,
+  blacklist?: Array<keyof T & string>
+): T {
+  if (whitelist && whitelist.length > 0) {
+    const entries = whitelist
+      .filter((key) => key in state)
+      .map((key) => [key, state[key as keyof T]])
+    return Object.fromEntries(entries) as T
   }
-  
-  if (blacklist) {
-    const filtered = { ...state }
-    blacklist.forEach(key => {
-      delete filtered[key]
-    })
-    return filtered
+
+  if (blacklist && blacklist.length > 0) {
+    const entries = Object.entries(state).filter(
+      ([key]) => !blacklist.includes(key as keyof T & string)
+    )
+    return Object.fromEntries(entries) as T
   }
-  
+
   return state
 }
 
@@ -159,17 +166,17 @@ export class MemoryManager {
   }
   
   // Clear unused data from stores
-  clearUnusedData(stores: UseBoundStore<StoreApi<any>>[]) {
-    stores.forEach(store => {
+  clearUnusedData<T extends Record<string, unknown>>(stores: Array<UseBoundStore<StoreApi<T>>>) {
+    stores.forEach((boundStore) => {
+      const store = boundStore as unknown as WritableStore<Record<string, unknown>>
       const state = store.getState()
-      
-      // Clear large arrays that are not currently visible
-      Object.keys(state).forEach(key => {
-        if (Array.isArray(state[key]) && state[key].length > 100) {
-          // Keep only recent 100 items for large arrays
+
+      Object.keys(state).forEach((key) => {
+        const value = state[key]
+        if (Array.isArray(value) && value.length > 100) {
           store.setState({
-            [key]: state[key].slice(-100)
-          } as any)
+            [key]: value.slice(-100)
+          })
         }
       })
     })
@@ -230,12 +237,12 @@ export class BatchUpdater<T> {
     
     this.timer = setTimeout(() => {
       if (this.updates.length > 0) {
-        const merged = this.updates.reduce((acc, update) => ({
+        const merged = this.updates.reduce<Partial<T>>((acc, update) => ({
           ...acc,
           ...update
         }), {})
         
-        this.store.setState(merged as T)
+        this.store.setState(merged)
         this.updates = []
       }
     }, this.delay)
@@ -248,12 +255,12 @@ export class BatchUpdater<T> {
     }
     
     if (this.updates.length > 0) {
-      const merged = this.updates.reduce((acc, update) => ({
+      const merged = this.updates.reduce<Partial<T>>((acc, update) => ({
         ...acc,
         ...update
       }), {})
       
-      this.store.setState(merged as T)
+      this.store.setState(merged)
       this.updates = []
     }
   }

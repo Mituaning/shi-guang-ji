@@ -19,7 +19,7 @@ export interface ErrorReport {
   timestamp: number;
   userAgent: string;
   url: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   severity: 'low' | 'medium' | 'high' | 'critical';
 }
 
@@ -28,7 +28,7 @@ export interface UserAction {
   target?: string;
   timestamp: number;
   duration?: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface SessionData {
@@ -63,6 +63,81 @@ export interface AnalyticsReport {
   topErrors: Array<{ message: string; count: number }>;
 }
 
+export type MonitoringFlushReason = 'interval' | 'manual' | 'critical-error' | 'shutdown';
+
+export interface MonitoringReportPayload {
+  metrics: PerformanceMetric[];
+  errors: ErrorReport[];
+  actions: UserAction[];
+}
+
+export interface MonitoringReportHeader {
+  sessionId?: string;
+  generatedAt: number;
+  sequence: number;
+  releaseStage: 'development' | 'staging' | 'production';
+  appVersion?: string;
+  durationMs?: number;
+  flushReason: MonitoringFlushReason;
+}
+
+export interface MonitoringContext {
+  url?: string;
+  userAgent?: string;
+  locale?: string;
+  timezoneOffset?: number;
+  viewport?: {
+    width: number;
+    height: number;
+    devicePixelRatio: number;
+  };
+  network?: {
+    effectiveType?: string;
+    downlink?: number;
+    rtt?: number;
+  };
+  memory?: {
+    usedJSHeapSize?: number;
+    totalJSHeapSize?: number;
+    jsHeapSizeLimit?: number;
+  };
+}
+
+export interface MonitoringSummary {
+  metricsCount: number;
+  errorsCount: number;
+  actionsCount: number;
+  lastErrorAt?: number;
+}
+
+export interface MonitoringEnvelope {
+  header: MonitoringReportHeader;
+  context: MonitoringContext;
+  payload: MonitoringReportPayload;
+  summary: MonitoringSummary;
+}
+
+type PerformanceWithMemory = Performance & {
+  memory?: {
+    usedJSHeapSize: number;
+    totalJSHeapSize: number;
+    jsHeapSizeLimit: number;
+  };
+};
+
+type NavigatorWithConnection = Navigator & {
+  connection?: {
+    effectiveType?: string;
+    downlink?: number;
+    rtt?: number;
+  };
+};
+
+type LayoutShiftEntry = PerformanceEntry & {
+  value: number;
+  hadRecentInput: boolean;
+};
+
 class MonitoringService {
   private session: SessionData | null = null;
   private metricsQueue: PerformanceMetric[] = [];
@@ -70,8 +145,9 @@ class MonitoringService {
   private actionsQueue: UserAction[] = [];
   private flushInterval: NodeJS.Timeout | null = null;
   private observers: Map<string, PerformanceObserver> = new Map();
-  private reportCallbacks: Set<(data: any) => void> = new Set();
+  private reportCallbacks: Set<(data: MonitoringEnvelope) => void> = new Set();
   private eventListeners: Map<string, EventListener> = new Map();
+  private flushSequence = 0;
 
   constructor() {
     this.initializeSession();
@@ -128,10 +204,11 @@ class MonitoringService {
     if (typeof window !== 'undefined' && 'PerformanceObserver' in window) {
       // 导航时间
       this.observePerformance('navigation', ['navigation'], (entries) => {
-        entries.forEach((entry: any) => {
-          this.trackMetric('page.load', entry.loadEventEnd - entry.fetchStart, 'ms');
-          this.trackMetric('dom.interactive', entry.domInteractive - entry.fetchStart, 'ms');
-          this.trackMetric('dom.complete', entry.domComplete - entry.fetchStart, 'ms');
+        entries.forEach((entry) => {
+          const navigationEntry = entry as PerformanceNavigationTiming;
+          this.trackMetric('page.load', navigationEntry.loadEventEnd - navigationEntry.fetchStart, 'ms');
+          this.trackMetric('dom.interactive', navigationEntry.domInteractive - navigationEntry.fetchStart, 'ms');
+          this.trackMetric('dom.complete', navigationEntry.domComplete - navigationEntry.fetchStart, 'ms');
         });
       });
 
@@ -152,16 +229,17 @@ class MonitoringService {
 
       // 首次输入延迟 (FID)
       this.observePerformance('fid', ['first-input'], (entries) => {
-        const firstEntry = entries[0] as any;
+        const firstEntry = entries[0] as PerformanceEventTiming;
         this.trackMetric('fid', firstEntry.processingStart - firstEntry.startTime, 'ms');
       });
 
       // 累积布局偏移 (CLS)
       let clsValue = 0;
       this.observePerformance('cls', ['layout-shift'], (entries) => {
-        entries.forEach((entry: any) => {
-          if (!entry.hadRecentInput) {
-            clsValue += entry.value;
+        entries.forEach((entry) => {
+          const layoutShift = entry as LayoutShiftEntry;
+          if (!layoutShift.hadRecentInput) {
+            clsValue += layoutShift.value;
             this.trackMetric('cls', clsValue, 'score');
           }
         });
@@ -206,7 +284,7 @@ class MonitoringService {
     this.stopFlushInterval();
 
     this.flushInterval = setInterval(() => {
-      this.flush();
+      this.flush('interval');
     }, 30000); // 每30秒刷新一次
   }
 
@@ -264,7 +342,7 @@ class MonitoringService {
 
     // 内存监控
     if (name === 'memory' && typeof window !== 'undefined' && 'memory' in performance) {
-      const memory = (performance as any).memory;
+      const memory = (performance as PerformanceWithMemory).memory;
       if (memory) {
         this.trackMetric('memory.used', memory.usedJSHeapSize / 1048576, 'MB');
         this.trackMetric('memory.total', memory.totalJSHeapSize / 1048576, 'MB');
@@ -297,7 +375,7 @@ class MonitoringService {
 
     // 严重错误立即上报
     if (errorReport.severity === 'critical' || errorReport.severity === 'high') {
-      this.flush();
+      this.flush('critical-error');
     }
 
     console.error('[Monitor]', errorReport);
@@ -306,7 +384,7 @@ class MonitoringService {
   /**
    * 跟踪用户行为
    */
-  trackAction(type: string, metadata?: Record<string, any>) {
+  trackAction(type: string, metadata?: Record<string, unknown>) {
     const action: UserAction = {
       type,
       timestamp: Date.now(),
@@ -323,7 +401,7 @@ class MonitoringService {
   /**
    * 跟踪页面浏览
    */
-  trackPageView(page: string, metadata?: Record<string, any>) {
+  trackPageView(page: string, metadata?: Record<string, unknown>) {
     this.trackAction('page.view', {
       page,
       referrer: typeof document !== 'undefined' ? document.referrer : undefined,
@@ -359,11 +437,11 @@ class MonitoringService {
   /**
    * 获取性能报告
    */
-  getPerformanceReport(): Record<string, any> {
-    const navigation = performance.getEntriesByType('navigation')[0] as any;
+  getPerformanceReport(): Record<string, unknown> {
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const paintEntries = performance.getEntriesByType('paint');
 
-    const report: Record<string, any> = {
+    const report: Record<string, unknown> = {
       timestamp: Date.now(),
       url: window.location.href,
       userAgent: navigator.userAgent
@@ -391,7 +469,7 @@ class MonitoringService {
 
     // 内存使用
     if ('memory' in performance) {
-      const memory = (performance as any).memory;
+      const memory = (performance as PerformanceWithMemory).memory;
       report.memory = {
         used: memory.usedJSHeapSize,
         total: memory.totalJSHeapSize,
@@ -401,7 +479,7 @@ class MonitoringService {
 
     // 连接信息
     if ('connection' in navigator) {
-      const connection = (navigator as any).connection;
+      const connection = (navigator as NavigatorWithConnection).connection;
       report.connection = {
         effectiveType: connection.effectiveType,
         rtt: connection.rtt,
@@ -448,10 +526,13 @@ class MonitoringService {
 
     // 页面统计
     const pageMap = new Map<string, number>();
-    actions.filter(a => a.type === 'page.view').forEach(a => {
-      const page = a.metadata?.page || 'unknown';
-      pageMap.set(page, (pageMap.get(page) || 0) + 1);
-    });
+    actions
+      .filter((a) => a.type === 'page.view')
+      .forEach((a) => {
+        const metadataPage = a.metadata?.['page'];
+        const page = typeof metadataPage === 'string' && metadataPage.length > 0 ? metadataPage : 'unknown';
+        pageMap.set(page, (pageMap.get(page) || 0) + 1);
+      });
     const topPages = Array.from(pageMap.entries())
       .map(([url, views]) => ({ url, views }))
       .sort((a, b) => b.views - a.views)
@@ -493,20 +574,14 @@ class MonitoringService {
   /**
    * 刷新队列
    */
-  private flush() {
+  private flush(reason: MonitoringFlushReason = 'interval') {
     if (this.metricsQueue.length === 0 && 
         this.errorsQueue.length === 0 && 
         this.actionsQueue.length === 0) {
       return;
     }
 
-    const data = {
-      sessionId: this.session?.id,
-      metrics: [...this.metricsQueue],
-      errors: [...this.errorsQueue],
-      actions: [...this.actionsQueue],
-      timestamp: Date.now()
-    };
+    const envelope = this.buildEnvelope(reason);
 
     // 清空队列
     this.metricsQueue = [];
@@ -516,48 +591,165 @@ class MonitoringService {
     // 通知所有回调
     this.reportCallbacks.forEach(callback => {
       try {
-        callback(data);
+        callback(envelope);
       } catch (error) {
         console.error('Report callback error:', error);
       }
     });
 
     // 这里可以将数据发送到服务器
-    this.sendToServer(data);
+    this.sendToServer(envelope);
+  }
+
+  private buildEnvelope(reason: MonitoringFlushReason): MonitoringEnvelope {
+    const now = Date.now();
+    const payload: MonitoringReportPayload = {
+      metrics: [...this.metricsQueue],
+      errors: [...this.errorsQueue],
+      actions: [...this.actionsQueue]
+    };
+
+    const header: MonitoringReportHeader = {
+      sessionId: this.session?.id,
+      generatedAt: now,
+      sequence: ++this.flushSequence,
+      releaseStage: this.resolveReleaseStage(),
+      appVersion: this.resolveAppVersion(),
+      durationMs: this.session ? now - this.session.startTime : undefined,
+      flushReason: reason
+    };
+
+    const context = this.buildMonitoringContext();
+
+    const summary: MonitoringSummary = {
+      metricsCount: payload.metrics.length,
+      errorsCount: payload.errors.length,
+      actionsCount: payload.actions.length,
+      lastErrorAt: payload.errors.length > 0 ? payload.errors[payload.errors.length - 1].timestamp : undefined
+    };
+
+    return {
+      header,
+      context,
+      payload,
+      summary
+    };
+  }
+
+  private buildMonitoringContext(): MonitoringContext {
+    if (typeof window === 'undefined') {
+      return {};
+    }
+
+    const context: MonitoringContext = {
+      url: typeof window.location !== 'undefined' ? window.location.href : undefined,
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
+      locale: typeof navigator !== 'undefined' ? navigator.language : undefined,
+      timezoneOffset: new Date().getTimezoneOffset()
+    };
+
+    if (typeof window.innerWidth === 'number' && typeof window.innerHeight === 'number') {
+      context.viewport = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio || 1
+      };
+    }
+
+    if (typeof navigator !== 'undefined') {
+      const connection = (navigator as NavigatorWithConnection).connection;
+      if (connection) {
+        context.network = {
+          effectiveType: connection.effectiveType,
+          downlink: connection.downlink,
+          rtt: connection.rtt
+        };
+      }
+    }
+
+    if (typeof performance !== 'undefined' && 'memory' in performance) {
+      const memory = (performance as PerformanceWithMemory).memory;
+      if (memory) {
+        context.memory = {
+          usedJSHeapSize: memory.usedJSHeapSize,
+          totalJSHeapSize: memory.totalJSHeapSize,
+          jsHeapSizeLimit: memory.jsHeapSizeLimit
+        };
+      }
+    }
+
+    return context;
+  }
+
+  private resolveReleaseStage(): 'development' | 'staging' | 'production' {
+    const configuredStage = process.env.NEXT_PUBLIC_RELEASE_STAGE as
+      | MonitoringReportHeader['releaseStage']
+      | undefined;
+
+    if (configuredStage) {
+      return configuredStage;
+    }
+
+    const env = process.env.NODE_ENV as 'development' | 'production' | 'test' | 'staging' | undefined;
+
+    if (env === 'production') {
+      return 'production';
+    }
+    if (env === 'staging' || env === 'test') {
+      return 'staging';
+    }
+    return 'development';
+  }
+
+  private resolveAppVersion(): string | undefined {
+    return process.env.NEXT_PUBLIC_APP_VERSION || process.env.APP_VERSION || undefined;
   }
 
   /**
    * 发送数据到服务器
    */
-  private async sendToServer(data: any) {
+  private async sendToServer(envelope: MonitoringEnvelope) {
     // 在实际应用中，这里应该发送到真实的监控服务
+    const payload = JSON.stringify(envelope);
+
     if (typeof window !== 'undefined' && 'navigator' in window && 'sendBeacon' in navigator) {
       // 使用 sendBeacon API 确保数据发送
-      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-      // navigator.sendBeacon('/api/monitoring', blob);
+      const payloadBlob = new Blob([payload], { type: 'application/json' });
+      // navigator.sendBeacon('/api/monitoring', payloadBlob);
+
+      if (process.env.NODE_ENV === 'development') {
+        console.debug('[Monitor] Beacon payload bytes:', payloadBlob.size);
+      }
     } else {
       // 降级方案：使用 fetch
       // fetch('/api/monitoring', {
       //   method: 'POST',
-      //   body: JSON.stringify(data),
+      //   body: payload,
       //   headers: { 'Content-Type': 'application/json' }
       // });
     }
 
     // 开发环境下输出到控制台
     if (process.env.NODE_ENV === 'development') {
-      console.log('[Monitor] Data flushed:', data);
+      console.log('[Monitor] Data flushed:', envelope);
     }
   }
 
   /**
    * 注册报告回调
    */
-  onReport(callback: (data: any) => void) {
+  onReport(callback: (data: MonitoringEnvelope) => void) {
     this.reportCallbacks.add(callback);
     return () => {
       this.reportCallbacks.delete(callback);
     };
+  }
+
+  /**
+   * 主动触发一次数据刷新
+   */
+  flushNow() {
+    this.flush('manual');
   }
 
   /**
@@ -580,7 +772,7 @@ class MonitoringService {
     this.eventListeners.clear();
 
     // 最后一次刷新
-    this.flush();
+    this.flush('shutdown');
 
     // 结束会话
     if (this.session) {

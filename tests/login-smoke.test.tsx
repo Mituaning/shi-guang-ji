@@ -1,30 +1,48 @@
+﻿import React from 'react'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor } from '@testing-library/react'
+
 import LoginPage from '@/app/(auth)/login/page'
 import { useAuthStore } from '@/stores/authStore'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams()
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 vi.mock('@/stores/authStore')
 vi.mock('@/hooks/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() })
+  useToast: () => ({ toast: vi.fn() }),
+}))
+
+vi.mock('@/components/layout/GlassLayout', () => ({
+  GlassLayout: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  GlassSection: ({ children }: { children?: React.ReactNode }) => <section>{children}</section>,
+}))
+
+vi.mock('@/components/auth/Illustration3D', () => ({
+  __esModule: true,
+  Illustration3D: () => <div data-testid="illustration" />,
+}))
+
+vi.mock('@/components/auth/FloatingDecoration', () => ({
+  __esModule: true,
+  FloatingGroup: () => <div data-testid="floating-group" />,
 }))
 
 describe('LoginPage smoke', () => {
   const signInMock = vi.fn()
 
   beforeEach(() => {
-    vi.resetAllMocks()
+    vi.clearAllMocks()
     signInMock.mockResolvedValue({ error: null })
 
-    ;(useAuthStore as unknown as vi.Mock).mockReturnValue({
+    vi.mocked(useAuthStore).mockReturnValue({
       signIn: signInMock,
       loading: false,
       user: null,
-      initialized: true
+      initialized: true,
     })
   })
 
@@ -32,20 +50,20 @@ describe('LoginPage smoke', () => {
     render(<LoginPage />)
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /登录账户/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /登录/i })).toBeInTheDocument()
     })
 
-    expect(screen.getByPlaceholderText(/请输入邮箱/i)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(/请输入密码/i)).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('name@example.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('请输入登录密码')).toBeInTheDocument()
   })
 
   it('submits credentials via auth store', async () => {
     const user = userEvent.setup()
     render(<LoginPage />)
 
-    const emailInput = await screen.findByLabelText(/邮箱/i)
-    const passwordInput = screen.getByLabelText(/密码/i)
-    const submitButton = screen.getByRole('button', { name: /登录账户/i })
+    const emailInput = await screen.findByPlaceholderText('name@example.com')
+    const passwordInput = screen.getByPlaceholderText('请输入登录密码')
+    const submitButton = screen.getByRole('button', { name: /登录/i })
 
     await user.type(emailInput, 'demo@example.com')
     await user.type(passwordInput, 'password123')

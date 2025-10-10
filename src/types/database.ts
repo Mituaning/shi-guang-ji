@@ -69,14 +69,54 @@ export type TagCreate = Omit<Tag, 'id' | 'created_at'>
 
 // 心情选项
 export const MOOD_OPTIONS = [
-  { value: 'happy', label: '开心', emoji: '😊' },
-  { value: 'calm', label: '平静', emoji: '😌' },
-  { value: 'excited', label: '兴奋', emoji: '🤩' },
-  { value: 'tired', label: '疲惫', emoji: '😴' },
-  { value: 'sad', label: '难过', emoji: '😢' },
-  { value: 'angry', label: '生气', emoji: '😠' },
-  { value: 'anxious', label: '焦虑', emoji: '😰' },
-  { value: 'grateful', label: '感恩', emoji: '🙏' },
+  {
+    value: 'happy',
+    label: '开心',
+    emoji: '😊',
+    description: '心情轻盈，适合记录今日的美好瞬间',
+  },
+  {
+    value: 'calm',
+    label: '平静',
+    emoji: '😌',
+    description: '内心宁谧，从容享受当下的节奏',
+  },
+  {
+    value: 'excited',
+    label: '兴奋',
+    emoji: '🤩',
+    description: '灵感澎湃，迫不及待分享新的发现',
+  },
+  {
+    value: 'tired',
+    label: '疲惫',
+    emoji: '😴',
+    description: '需要好好休息，给自己一点喘息空间',
+  },
+  {
+    value: 'sad',
+    label: '难过',
+    emoji: '😢',
+    description: '偶有低落，写下来帮自己慢慢释怀',
+  },
+  {
+    value: 'angry',
+    label: '生气',
+    emoji: '😠',
+    description: '情绪紧绷，试着用文字排解心绪',
+  },
+  {
+    value: 'anxious',
+    label: '焦虑',
+    emoji: '😰',
+    description: '内心不安，整理思绪带来踏实感',
+  },
+  {
+    value: 'grateful',
+    label: '感恩',
+    emoji: '🙏',
+    description: '心怀感谢，把温暖的瞬间珍藏下来',
+  },
 ] as const
 
 export type MoodType = typeof MOOD_OPTIONS[number]['value']

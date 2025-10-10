@@ -22,16 +22,68 @@ export interface ImageCropOptions {
   height: number;
 }
 
-export interface ImageAnnotation {
-  type: 'text' | 'arrow' | 'rectangle' | 'ellipse' | 'line' | 'freehand';
+interface BaseAnnotation {
   x: number;
   y: number;
-  data: any; // 特定于类型的数据
   color?: string;
   strokeWidth?: number;
   fontSize?: number;
   fontFamily?: string;
 }
+
+interface TextAnnotation extends BaseAnnotation {
+  type: 'text';
+  data: {
+    text: string;
+  };
+}
+
+interface ArrowAnnotation extends BaseAnnotation {
+  type: 'arrow';
+  data: {
+    endX: number;
+    endY: number;
+  };
+}
+
+interface RectangleAnnotation extends BaseAnnotation {
+  type: 'rectangle';
+  data: {
+    width: number;
+    height: number;
+  };
+}
+
+interface EllipseAnnotation extends BaseAnnotation {
+  type: 'ellipse';
+  data: {
+    width: number;
+    height: number;
+  };
+}
+
+interface LineAnnotation extends BaseAnnotation {
+  type: 'line';
+  data: {
+    endX: number;
+    endY: number;
+  };
+}
+
+interface FreehandAnnotation extends BaseAnnotation {
+  type: 'freehand';
+  data: {
+    points: Array<{ x: number; y: number }>;
+  };
+}
+
+export type ImageAnnotation =
+  | TextAnnotation
+  | ArrowAnnotation
+  | RectangleAnnotation
+  | EllipseAnnotation
+  | LineAnnotation
+  | FreehandAnnotation;
 
 export interface ImageResizeOptions {
   width?: number;
@@ -214,7 +266,7 @@ export class ImageEditorService {
     if (!this.currentImage) return;
 
     let { width, height } = options;
-    const { maintainAspectRatio = true, quality = 0.92 } = options;
+    const { maintainAspectRatio = true } = options;
 
     // 计算新尺寸
     if (maintainAspectRatio) {
