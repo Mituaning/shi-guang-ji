@@ -5,6 +5,7 @@ import { Sidebar } from './Sidebar'
 import { Toaster } from '@/components/ui/toaster'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 import { UpdateNotification } from '@/components/pwa/UpdateNotification'
+import { NetworkStatus } from '@/components/pwa/NetworkStatus'
 
 interface DashboardLayoutProps {
   children: React.ReactNode
@@ -26,6 +27,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       </div>
       <InstallPrompt />
       <UpdateNotification />
+      <NetworkStatus />
       <Toaster />
     </div>
   )

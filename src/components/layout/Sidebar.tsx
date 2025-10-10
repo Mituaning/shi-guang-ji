@@ -18,6 +18,7 @@ import {
   Heart,
   Sparkles,
   RefreshCw,
+  Settings,
 } from 'lucide-react'
 
 const navigation = [
@@ -50,6 +51,11 @@ const navigation = [
     name: '个人资料',
     href: '/profile',
     icon: User,
+  },
+  {
+    name: 'PWA 管理',
+    href: '/pwa-management',
+    icon: Settings,
   },
   {
     name: 'PWA 更新',
