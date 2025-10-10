@@ -1,5 +1,11 @@
 import { Metadata, Viewport } from 'next'
+
+import '@/styles/auth.css'
+
 import { DataManager } from '@/components/data/DataManager'
+import { OrbLayer } from '@/components/decorations/OrbLayer'
+import { GlassSection } from '@/components/layout/GlassLayout'
+import { DashboardLayout } from '@/components/layout/DashboardLayout'
 
 export const metadata: Metadata = {
   title: '数据管理 | 拾光集',
@@ -15,19 +21,28 @@ export const viewport: Viewport = {
 
 export default function DataPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-text mb-4">
-            数据管理中心
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            管理你的拾光集数据，支持导出备份、数据导入和完整备份功能
-          </p>
+    <DashboardLayout>
+      <div className="relative overflow-hidden rounded-[32px] bg-transparent app-gradient-bg px-4 py-10 sm:px-6 md:px-10">
+        <OrbLayer preset="dashboard" className="z-0" disableAnimations />
+
+        <div className="relative z-10 flex flex-col gap-10">
+          <GlassSection
+            title="数据管理中心"
+            description="导出、导入与备份拾光集数据，保障重要内容安全。"
+            glassStrength="soft"
+          >
+            <p className="text-sm text-muted-foreground md:text-base">
+              支持 JSON/CSV 导出、备份恢复以及批量导入操作，请在操作前确保备份已完成并存储妥当。
+            </p>
+          </GlassSection>
+
+          <GlassSection title="数据工具" description="选择需要的操作，完成数据管理任务。">
+            <div className="glass-surface p-6">
+              <DataManager />
+            </div>
+          </GlassSection>
         </div>
-        
-        <DataManager />
       </div>
-    </div>
+    </DashboardLayout>
   )
 }

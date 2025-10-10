@@ -55,7 +55,7 @@ const EmotionChart = memo<{ data: EmotionData[] }>(({ data }) => {
   const chartData = useMemo(() => data, [data]);
   
   return (
-    <Card>
+    <Card className="glass-surface border-none shadow-none">
       <CardHeader>
         <CardTitle>情绪分布</CardTitle>
         <CardDescription>最近30天的情绪记录</CardDescription>
@@ -96,7 +96,7 @@ const DailyTrendChart = memo<{ data: DailyData[] }>(({ data }) => {
   );
   
   return (
-    <Card>
+    <Card className="glass-surface border-none shadow-none">
       <CardHeader>
         <CardTitle>写作趋势</CardTitle>
         <CardDescription>最近两周的日记记录</CardDescription>
@@ -142,7 +142,7 @@ const TimeDistributionChart = memo<{ data: TimeDistribution[] }>(({ data }) => {
   const chartData = useMemo(() => data, [data]);
   
   return (
-    <Card>
+    <Card className="glass-surface border-none shadow-none">
       <CardHeader>
         <CardTitle>写作时间偏好</CardTitle>
         <CardDescription>不同时间段的写作频率</CardDescription>

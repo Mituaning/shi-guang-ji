@@ -223,7 +223,7 @@ export class BiometricAuth {
   }
 
   // 注册生物识别
-  async register(userId: string, username: string): Promise<any> {
+  async register(userId: string, username: string): Promise<Credential | null> {
     if (!await this.isSupported()) {
       throw new Error('生物识别不支持');
     }
@@ -231,7 +231,7 @@ export class BiometricAuth {
     const challenge = crypto.getRandomValues(new Uint8Array(32));
     const userIdBuffer = new TextEncoder().encode(userId);
 
-    const publicKey = {
+    const publicKey: PublicKeyCredentialCreationOptions = {
       challenge,
       rp: {
         name: '拾光集',
@@ -243,12 +243,12 @@ export class BiometricAuth {
         displayName: username
       },
       pubKeyCredParams: [
-        { alg: -7, type: 'public-key' as any },
-        { alg: -257, type: 'public-key' as any }
+        { alg: -7, type: 'public-key' },
+        { alg: -257, type: 'public-key' }
       ],
       authenticatorSelection: {
-        authenticatorAttachment: 'platform' as any,
-        userVerification: 'required' as any
+        authenticatorAttachment: 'platform',
+        userVerification: 'required'
       },
       timeout: 60000
     };
@@ -256,7 +256,7 @@ export class BiometricAuth {
     try {
       const credential = await navigator.credentials.create({ publicKey });
       return credential;
-    } catch (error) {
+    } catch {
       throw new Error('生物识别注册失败');
     }
   }
@@ -264,15 +264,15 @@ export class BiometricAuth {
   // 生物识别验证
   async verify(credentialId: ArrayBuffer): Promise<boolean> {
     const challenge = crypto.getRandomValues(new Uint8Array(32));
-    
-    const publicKey = {
+
+    const publicKey: PublicKeyCredentialRequestOptions = {
       challenge,
       allowCredentials: [{
         id: credentialId,
-        type: 'public-key' as any,
-        transports: ['internal'] as any
+        type: 'public-key',
+        transports: ['internal']
       }],
-      userVerification: 'required' as any,
+      userVerification: 'required',
       timeout: 60000
     };
 
@@ -296,7 +296,7 @@ export class SecureStorage {
   }
 
   // 保存加密数据
-  async save(key: string, data: any, password: string): Promise<void> {
+  async save<T>(key: string, data: T, password: string): Promise<void> {
     const jsonString = JSON.stringify(data);
     const encrypted = await this.encryptionService.encryptText(jsonString, password);
     
@@ -310,7 +310,7 @@ export class SecureStorage {
   }
 
   // 读取加密数据
-  async load(key: string, password: string): Promise<any> {
+  async load<T = unknown>(key: string, password: string): Promise<T | null> {
     const storageItem = localStorage.getItem(`${this.storageKey}_${key}`);
     if (!storageItem) {
       return null;
@@ -324,7 +324,7 @@ export class SecureStorage {
       storageData.iv
     );
 
-    return JSON.parse(decrypted);
+    return JSON.parse(decrypted) as T;
   }
 
   // 删除加密数据

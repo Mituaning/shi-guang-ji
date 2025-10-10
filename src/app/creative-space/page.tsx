@@ -2,14 +2,18 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
+
+import '@/styles/auth.css'
+
 import { CreativeSpaceHero } from '@/components/creative-space/CreativeSpaceHero'
 import { CreativeDisciplineGrid } from '@/components/creative-space/CreativeDisciplineGrid'
 import { CreativeProjectList } from '@/components/creative-space/CreativeProjectList'
 import { CreativeTemplateGallery } from '@/components/creative-space/CreativeTemplateGallery'
 import { CreativeResourceSpotlight } from '@/components/creative-space/CreativeResourceSpotlight'
+import { OrbLayer } from '@/components/decorations/OrbLayer'
+import { GlassSection } from '@/components/layout/GlassLayout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
 import { useCreativeSpaceStore } from '@/stores/creativeSpaceStore'
 import { CREATIVE_DISCIPLINE_LABEL, type CreativeDiscipline } from '@/types/creative'
@@ -74,100 +78,120 @@ export default function CreativeSpacePage() {
   }
 
   return (
-    <div className="space-y-12">
-      <CreativeSpaceHero totalProjects={totalProjects} activeProjects={activeCount} onQuickStart={handleQuickStart} />
+    <div className="relative overflow-hidden rounded-[32px] app-gradient-bg px-4 py-10 sm:px-6 md:px-10">
+      <OrbLayer preset="hero" className="z-0" />
 
-      <section id="disciplines" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-semibold text-white">创作领域导航</h2>
-            <p className="text-sm text-white/70">
-              选择音乐、美术、文字工作台，自定义创作流程并串联跨媒介灵感。
-            </p>
+      <div className="relative z-10 flex flex-col gap-10">
+        <GlassSection
+          title="创意概览"
+          description="集中管理音乐、美术、文字创作，快速串联灵感、模板与学习资源。"
+          glassStrength="soft"
+        >
+          <CreativeSpaceHero totalProjects={totalProjects} activeProjects={activeCount} onQuickStart={handleQuickStart} />
+        </GlassSection>
+
+        <GlassSection
+          title="创作领域导航"
+          description="切换工作台即可查看对应项目和工具，快速进入专注创作状态。"
+          actions={
+            <div className="flex flex-wrap gap-2">
+              {disciplineFilters.map(filter => {
+                const isActive = filter === activeDiscipline
+                return (
+                  <Button
+                    key={filter}
+                    size="sm"
+                    variant={isActive ? 'default' : 'outline'}
+                    className={isActive ? 'btn-gradient px-4' : 'px-4'}
+                    onClick={() => setActiveDiscipline(filter)}
+                  >
+                    {filter === 'all' ? '全部' : CREATIVE_DISCIPLINE_LABEL[filter]}
+                  </Button>
+                )
+              })}
+            </div>
+          }
+        >
+          <CreativeDisciplineGrid disciplines={disciplines} />
+        </GlassSection>
+
+        <GlassSection
+          title="我的创作项目"
+          description="按领域查看正在推进的作品，可直接调整阶段或标记收藏。"
+          actions={
+            <Button asChild variant="outline" size="sm" className="gap-2">
+              <Link href="/media">
+                <Workflow className="h-4 w-4" />
+                查看作品集
+              </Link>
+            </Button>
+          }
+        >
+          <CreativeProjectList
+            title="活跃项目"
+            projects={filteredProjects}
+            activeDiscipline={activeDiscipline}
+            onChangeStage={updateProjectStage}
+            onToggleStar={toggleProjectStar}
+          />
+        </GlassSection>
+
+        <GlassSection
+          title="模板灵感墙"
+          description="从精选模板快速启动创作，也可以复制为草稿继续打磨。"
+          actions={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/creative-space/music#templates">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                查看更多模板
+              </Link>
+            </Button>
+          }
+        >
+          <CreativeTemplateGallery templates={templates.slice(0, 6)} onUseTemplate={handleUseTemplate} />
+        </GlassSection>
+
+        <GlassSection
+          title="灵感学习中心"
+          description="快速浏览微课程、创作挑战与工具包，持续补给创意能量。"
+        >
+          <CreativeResourceSpotlight resources={resources.slice(0, 6)} />
+        </GlassSection>
+
+        <GlassSection
+          title="功能排期"
+          description="提前了解即将上线的协作与 AI 能力，为创作计划做准备。"
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card className="glass-surface">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Flame className="h-5 w-5 text-primary" />
+                  协同创作路线图
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>· 支持邀请好友实时协作，提供在线演示与音视频连线。</p>
+                <p>· 每次保存自动创建版本快照，可对比差异并一键回滚。</p>
+                <p>· 即将上线跨媒介看板，将音乐和视觉进度串联在一张图表中。</p>
+              </CardContent>
+            </Card>
+            <Card className="glass-surface">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Flame className="h-5 w-5 text-primary" />
+                  接下来的功能排期
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>· AI 旋律扩写与色彩搭配建议，支持自定义提示词。</p>
+                <p>· 与打卡、日记模块联动，将心情数据融入创作灵感库。</p>
+                <p>· Electron 桌面端提供音频插件桥接与离线素材缓存。</p>
+              </CardContent>
+            </Card>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {disciplineFilters.map(filter => (
-              <Button
-                key={filter}
-                size="sm"
-                variant={filter === activeDiscipline ? 'secondary' : 'ghost'}
-                className={filter === activeDiscipline ? 'bg-white/20 text-white shadow' : 'text-white/70 hover:text-white'}
-                onClick={() => setActiveDiscipline(filter)}
-              >
-                {filter === 'all' ? '全部' : CREATIVE_DISCIPLINE_LABEL[filter]}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <CreativeDisciplineGrid disciplines={disciplines} />
-      </section>
-
-      <section id="projects" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-white">
-            <Flame className="h-5 w-5 text-orange-300" />
-            <h2 className="text-2xl font-semibold">我的创作动力</h2>
-          </div>
-          <Button asChild variant="outline" size="sm" className="gap-2 border-white/30 text-white hover:bg-white/10">
-            <Link href="/media">
-              <Workflow className="h-4 w-4" />
-              查看作品集
-            </Link>
-          </Button>
-        </div>
-
-        <CreativeProjectList
-          title="活跃项目"
-          projects={filteredProjects}
-          activeDiscipline={activeDiscipline}
-          onChangeStage={updateProjectStage}
-          onToggleStar={toggleProjectStar}
-        />
-      </section>
-
-      <section id="templates" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-white">
-            <PlusCircle className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">模板灵感墙</h2>
-          </div>
-          <Button asChild variant="secondary" size="sm" className="bg-white/10 text-white hover:bg-white/20">
-            <Link href="/creative-space/music#templates">查看更多模板</Link>
-          </Button>
-        </div>
-
-        <CreativeTemplateGallery templates={templates.slice(0, 6)} onUseTemplate={handleUseTemplate} />
-      </section>
-
-      <section id="resources" className="space-y-4">
-        <CreativeResourceSpotlight resources={resources.slice(0, 6)} />
-      </section>
-
-      <Separator className="border-white/10" />
-
-      <section id="coming-soon" className="grid gap-4 md:grid-cols-2">
-        <Card className="border-white/10 bg-white/5 text-white">
-          <CardHeader>
-            <CardTitle>协同创作路线图</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm text-white/80">
-            <p>· 支持邀请好友实时协作，提供在线演示与音视频通话连线。</p>
-            <p>· 每次保存自动创建版本快照，可对比差异并一键回滚。</p>
-            <p>· 即将上线跨媒介看板，将音乐和视觉进度串联在一张图表中。</p>
-          </CardContent>
-        </Card>
-        <Card className="border-white/10 bg-white/5 text-white">
-          <CardHeader>
-            <CardTitle>接下来的功能排期</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm text-white/80">
-            <p>· AI 旋律扩写与色彩搭配建议，支持自定义提示词。</p>
-            <p>· 与打卡、日记模块联动，将心情数据融入创作灵感库。</p>
-            <p>· Electron 桌面端提供音频插件桥接与离线素材缓存。</p>
-          </CardContent>
-        </Card>
-      </section>
+        </GlassSection>
+      </div>
     </div>
   )
 }

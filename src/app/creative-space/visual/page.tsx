@@ -2,17 +2,7 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useToast } from '@/hooks/use-toast'
-import { useCreativeSpaceStore } from '@/stores/creativeSpaceStore'
-import {
-  CREATIVE_STAGE_LABEL,
-  CREATIVE_DIFFICULTY_LABEL,
-  CreativeStage,
-} from '@/types/creative'
+import type { LucideIcon } from 'lucide-react'
 import {
   Palette,
   Brush,
@@ -22,32 +12,60 @@ import {
   PanelTop,
   Camera,
   Lightbulb,
-  Star,
 } from 'lucide-react'
 
-const CANVAS_WORKFLOWS = [
+import { CreativeProjectList } from '@/components/creative-space/CreativeProjectList'
+import { CreativeResourceSpotlight } from '@/components/creative-space/CreativeResourceSpotlight'
+import { CreativeTemplateGallery } from '@/components/creative-space/CreativeTemplateGallery'
+import { GlassSection } from '@/components/layout/GlassLayout'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useToast } from '@/hooks/use-toast'
+import { useCreativeSpaceStore } from '@/stores/creativeSpaceStore'
+import { CREATIVE_STAGE_LABEL, CreativeStage } from '@/types/creative'
+
+const CANVAS_WORKFLOWS: Array<{
+  id: string
+  title: string
+  description: string
+  highlights: string[]
+  icon: LucideIcon
+}> = [
   {
     id: 'sketch',
-    title: '草图与布局',
-    description: '使用对称、透视与黄金分割辅助线，快速搭建画面结构。',
-    highlights: ['结构网格', '透视参考', '手势库'],
+    title: '草图与构图',
+    description: '利用参考板、结构网格与手势线，快速搭建画面信息层级与构图节奏。',
+    highlights: ['结构网格', '参考板', '构图推演'],
+    icon: PanelTop,
   },
   {
-    id: 'coloring',
-    title: '配色与质感',
-    description: '调节配色方案、笔刷压力曲线与材质贴图，让画面更具层次。',
-    highlights: ['调色轮', '笔刷管理', '纹理贴图'],
+    id: 'color',
+    title: '调色与氛围',
+    description: '调试调色板、光影分层与材质噪点，让作品在不同环境下保持稳定的视觉语言。',
+    highlights: ['调色板', '光影控制', '材质库'],
+    icon: Palette,
   },
   {
     id: 'finalize',
-    title: '光影与导出',
-    description: '应用灯光预设、生成动态 timelapse，并导出多分辨率版本。',
-    highlights: ['灯光预设', '动态录制', '格式导出'],
+    title: '收尾与导出',
+    description: '配置光效与时序，生成 timelapse，导出多规格版本用于媒资管理与评审。',
+    highlights: ['高光收束', '时序导出', '媒资同步'],
+    icon: Sparkles,
   },
 ]
 
 export default function VisualCreativeWorkspace() {
-  const { projects, templates, createProject, updateProjectStage } = useCreativeSpaceStore()
+  const {
+    projects,
+    templates,
+    resources,
+    createProject,
+    updateProjectStage,
+    duplicateFromTemplate,
+    toggleProjectStar,
+  } = useCreativeSpaceStore()
   const { toast } = useToast()
 
   const visualProjects = useMemo(
@@ -60,118 +78,171 @@ export default function VisualCreativeWorkspace() {
     [templates]
   )
 
+  const visualResources = useMemo(
+    () => resources.filter(resource => resource.discipline === 'visual' || resource.discipline === 'multi'),
+    [resources]
+  )
+
+  const activeCount = visualProjects.filter(project => project.progress < 100).length
+  const averageProgress = visualProjects.length
+    ? Math.round(
+        visualProjects.reduce((acc, project) => acc + project.progress, 0) / visualProjects.length
+      )
+    : 0
+
   const handleCreateVisualProject = () => {
     const project = createProject({
-      title: '霓虹街景速写',
+      title: '霓虹场景概念集',
       discipline: 'visual',
       moodTag: '霓虹',
     })
+
     toast({
-      title: '已创建美术项目',
-      description: `《${project.title}》已保存到项目列表，画布与调色盘均可自定义。`,
+      title: '视觉项目已创建',
+      description: `《${project.title}》已加入画布实验列表，可立即配置 Mood 与调色板。`,
     })
   }
 
-  const handlePromoteStage = (projectId: string, stage: CreativeStage) => {
+  const handleStageChange = (projectId: string, stage: CreativeStage) => {
     updateProjectStage(projectId, stage)
     toast({
-      title: '阶段已推进',
-      description: `当前项目已切换到「${CREATIVE_STAGE_LABEL[stage]}」。`,
+      title: '阶段已更新',
+      description: `当前项目推进到「${CREATIVE_STAGE_LABEL[stage]}」。`,
+    })
+  }
+
+  const handleUseTemplate = (templateId: string) => {
+    const project = duplicateFromTemplate(templateId)
+    if (!project) return
+
+    toast({
+      title: '模板已应用',
+      description: `《${project.title}》已复制到视觉项目，记得设置灵感标签。`,
     })
   }
 
   return (
-    <div className="space-y-10 text-white">
-      <section className="space-y-6">
-        <div className="flex flex-col gap-4 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-900 via-purple-800 to-purple-900 p-8 text-white shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1 text-sm font-medium">
-                <Palette className="h-4 w-4" />
-                Creative Space · Visual Lab
-              </span>
-              <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-                多图层画布、调色盘与生成式灵感的视觉创作工作室
-              </h1>
-              <p className="max-w-2xl text-sm text-white/70">
-                自由切换主题调色，调用素材与图层样式，支持 AI 灵感建议与 timelapse 录制，与你的音乐项目实时联动，打造故事感十足的画面。
-              </p>
-            </div>
-            <div className="flex flex-col items-end gap-3">
-              <Button onClick={handleCreateVisualProject} size="lg" className="gap-2 bg-purple-500 text-white hover:bg-purple-400">
-                <Sparkles className="h-4 w-4" />
-                新建画布项目
-              </Button>
-              <Button asChild variant="outline" size="sm" className="border-white/40 text-white hover:bg-white/10">
-                <Link href="/creative-space">返回创意空间主页</Link>
-              </Button>
-            </div>
+    <div className="flex flex-col gap-10">
+      <GlassSection
+        title="视觉创作实验室"
+        description="构建草图、调色与光效的多模态工作台，结合 AI 灵感、HDR 媒资与协作分发，让每一次画面迭代都清晰可追。"
+        glassStrength="soft"
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={handleCreateVisualProject} size="lg" className="btn-gradient gap-2">
+              <Sparkles className="h-4 w-4" />
+              新建视觉项目
+            </Button>
+            <Button asChild variant="outline" size="sm" className="gap-2">
+              <Link href="/creative-space">
+                返回创意空间
+              </Link>
+            </Button>
           </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card className="border-white/10 bg-white/5 text-white">
-              <CardHeader>
-                <CardTitle className="text-lg">项目统计</CardTitle>
-                <CardDescription className="text-white/70">
-                  当前共有 {visualProjects.length} 个画布在进行。
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-white/70">
-                <p>· AI 参考图生成：已启用</p>
-                <p>· 图层快照：支持差异对比</p>
-                <p>· 画布预设：8 套主题可用</p>
-              </CardContent>
-            </Card>
-            <Card className="border-white/10 bg-white/5 text-white">
-              <CardHeader>
-                <CardTitle className="text-lg">灵感墙</CardTitle>
-                <CardDescription className="text-white/70">
-                  每日更新跨风格灵感，并可导入画布。</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-white/70">
-                <p>· 风格标签：赛博朋克、插画、像素艺术</p>
-                <p>· 支持一键生成构图草图</p>
-                <p>· 可与音乐项目互相引用</p>
-              </CardContent>
-            </Card>
-            <Card className="border-white/10 bg-white/5 text-white">
-              <CardHeader>
-                <CardTitle className="text-lg">素材管理</CardTitle>
-                <CardDescription className="text-white/70">
-                  与媒体库互通，支持 HDR 与 LUT。</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-white/70">
-                <p>· 自动生成配色板与纹理预览</p>
-                <p>· 素材一键拖拽上画布</p>
-                <p>· 支持离线缓存与版本对比</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl font-semibold">画布流程</h2>
-          <Button asChild variant="secondary" size="sm" className="bg-white/10 text-white hover:bg-white/20">
-            <Link href="/creative-space?highlight=visual-flow">查看操作指南</Link>
-          </Button>
+        }
+      >
+        <div className="flex flex-wrap gap-2">
+          {['结构排布', '调色板', '光影编排', '媒资同步'].map(item => (
+            <Badge key={item} variant="outline" className="bg-white/10 text-white">
+              {item}
+            </Badge>
+          ))}
         </div>
 
-        <Tabs defaultValue={CANVAS_WORKFLOWS[0].id} className="space-y-4">
-          <TabsList className="w-full flex-wrap justify-start gap-2 bg-white/5 p-1">
-            {CANVAS_WORKFLOWS.map(flow => (
-              <TabsTrigger
-                key={flow.id}
-                value={flow.id}
-                className="flex-1 rounded-full text-sm text-white data-[state=active]:bg-purple-500 data-[state=active]:text-white"
-              >
-                {flow.title}
-              </TabsTrigger>
-            ))}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <Card className="glass-surface">
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="text-base">在研项目</CardTitle>
+                <CardDescription>包含草图与调色的当前项目</CardDescription>
+              </div>
+              <div className="rounded-full bg-white/10 p-2 text-white">
+                <Layers className="h-5 w-5" />
+              </div>
+            </CardHeader>
+            <CardContent className="text-3xl font-semibold text-white">
+              {visualProjects.length}
+              <span className="ml-2 text-sm font-normal text-white/70">个</span>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-surface">
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="text-base">平均进度</CardTitle>
+                <CardDescription>按项目阶段实时统计</CardDescription>
+              </div>
+              <div className="rounded-full bg-white/10 p-2 text-white">
+                <Lightbulb className="h-5 w-5" />
+              </div>
+            </CardHeader>
+            <CardContent className="text-3xl font-semibold text-white">
+              {averageProgress}
+              <span className="ml-2 text-sm font-normal text-white/70">%</span>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-surface">
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="text-base">活跃项目</CardTitle>
+                <CardDescription>距离完成仅差最后润色</CardDescription>
+              </div>
+              <div className="rounded-full bg-white/10 p-2 text-white">
+                <Shapes className="h-5 w-5" />
+              </div>
+            </CardHeader>
+            <CardContent className="text-3xl font-semibold text-white">
+              {activeCount}
+              <span className="ml-2 text-sm font-normal text-white/70">个</span>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-surface">
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="text-base">可用模板</CardTitle>
+                <CardDescription>沉淀的调色与构图预设</CardDescription>
+              </div>
+              <div className="rounded-full bg-white/10 p-2 text-white">
+                <Brush className="h-5 w-5" />
+              </div>
+            </CardHeader>
+            <CardContent className="text-3xl font-semibold text-white">
+              {visualTemplates.length}
+              <span className="ml-2 text-sm font-normal text-white/70">套</span>
+            </CardContent>
+          </Card>
+        </div>
+      </GlassSection>
+
+      <GlassSection
+        title="画布工作流"
+        description="按照草图、调色、收尾三个阶段拆解视觉创作步骤，结合素材与提示词，保持灵感与交付并行推进。"
+      >
+        <Tabs defaultValue={CANVAS_WORKFLOWS[0]?.id} className="space-y-4">
+          <TabsList className="w-full flex-wrap justify-start gap-2 border border-white/10 bg-white/5 p-1">
+            {CANVAS_WORKFLOWS.map(flow => {
+              const Icon = flow.icon
+              return (
+                <TabsTrigger
+                  key={flow.id}
+                  value={flow.id}
+                  className="flex-1 gap-2 rounded-full text-sm text-white data-[state=active]:bg-primary/80 data-[state=active]:text-white sm:flex-none"
+                >
+                  <Icon className="h-4 w-4" />
+                  {flow.title}
+                </TabsTrigger>
+              )
+            })}
           </TabsList>
+
           {CANVAS_WORKFLOWS.map(flow => (
-            <TabsContent key={flow.id} value={flow.id} className="rounded-2xl border border-white/10 bg-white/5 p-6 text-white">
+            <TabsContent
+              key={flow.id}
+              value={flow.id}
+              className="glass-surface border border-white/10 p-6 text-white"
+            >
               <div className="grid gap-6 md:grid-cols-[3fr,2fr]">
                 <div className="space-y-3">
                   <h3 className="text-xl font-semibold">{flow.title}</h3>
@@ -184,25 +255,24 @@ export default function VisualCreativeWorkspace() {
                     ))}
                   </div>
                 </div>
-                <Card className="border-white/10 bg-background/80 text-foreground">
+
+                <Card className="glass-surface">
                   <CardHeader>
-                    <CardTitle className="text-base">画布设置建议</CardTitle>
-                    <CardDescription>
-                      根据流程自动推荐分辨率、图层样式与笔刷组合。
-                    </CardDescription>
+                    <CardTitle className="text-base">工具建议</CardTitle>
+                    <CardDescription>根据流程自动推荐调色板、素材库与导出设置。</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm text-muted-foreground">
                     <div className="flex items-center gap-3">
                       <Brush className="h-4 w-4" />
-                      <span>压力感应笔刷组合</span>
+                      <span>与 Procreate / PS 画笔参数同步</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <PanelTop className="h-4 w-4" />
-                      <span>图层分组模板</span>
+                      <Camera className="h-4 w-4" />
+                      <span>输出 HDR / LUT 预设与媒资库</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Layers className="h-4 w-4" />
-                      <span>材质贴图建议</span>
+                      <Shapes className="h-4 w-4" />
+                      <span>自动生成氛围块与材质贴图</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -210,110 +280,40 @@ export default function VisualCreativeWorkspace() {
             </TabsContent>
           ))}
         </Tabs>
-      </section>
+      </GlassSection>
 
-      <section className="grid gap-4 lg:grid-cols-[2fr,1fr]">
-        <Card className="border-white/10 bg-white/5 text-white">
-          <CardHeader>
-            <CardTitle>美术项目列表</CardTitle>
-            <CardDescription className="text-white/70">管理画布版本、关联音乐项目并快速导出。</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {visualProjects.map(project => (
-              <div key={project.id} className="rounded-lg border border-white/10 bg-black/20 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <h3 className="flex items-center gap-2 text-lg font-semibold">
-                      {project.title}
-                      {project.isStarred && <Star className="h-4 w-4 text-amber-400" />}
-                    </h3>
-                    <p className="text-xs text-white/60">
-                      最近更新：{new Date(project.updatedAt).toLocaleString('zh-CN')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button asChild size="sm" variant="outline" className="border-white/40 text-white hover:bg-white/10">
-                      <Link href={`/creative-space/visual/${project.id}`}>打开画布</Link>
-                    </Button>
-                    <Button asChild size="sm" variant="ghost" className="text-white/80 hover:text-white">
-                      <Link href="/creative-space/music">关联音乐</Link>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="bg-purple-500/80 text-white hover:bg-purple-500"
-                      onClick={() => handlePromoteStage(project.id, project.stage === 'draft' ? 'production' : 'polish')}
-                    >
-                      推进阶段
-                    </Button>
-                  </div>
-                </div>
-                <p className="mt-3 text-xs text-white/60">当前阶段：{CREATIVE_STAGE_LABEL[project.stage]}</p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+      <GlassSection
+        title="视觉项目进展"
+        description="随时调整项目阶段、收藏灵感片段，并在工作流之间快速切换。"
+      >
+        <CreativeProjectList
+          title="正在推进的视觉项目"
+          projects={visualProjects}
+          activeDiscipline="visual"
+          onChangeStage={handleStageChange}
+          onToggleStar={toggleProjectStar}
+          projectLinkBuilder={project => `/creative-space/visual/${project.id}`}
+        />
+      </GlassSection>
 
-        <div className="space-y-4">
-          <Card className="border-white/10 bg-white/5 text-white">
-            <CardHeader>
-              <CardTitle>灵感模板</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              {visualTemplates.map(template => (
-                <div key={template.id} className="rounded-md border border-white/10 bg-black/20 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">{template.title}</span>
-                    <Badge variant="secondary" className="bg-white/15 text-white">
-                      {CREATIVE_DIFFICULTY_LABEL[template.difficulty]}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs leading-5 text-white/70">{template.description}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {template.tags.map(tag => (
-                      <Badge key={tag} variant="outline" className="border-white/40 text-xs text-white">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+      <GlassSection
+        title="模板与灵感库"
+        description="沉淀常用的调色、构图模板与灵感合集，随时复制开局。"
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link href="/creative-space#templates">查看全部模板</Link>
+          </Button>
+        }
+      >
+        <CreativeTemplateGallery templates={visualTemplates} onUseTemplate={handleUseTemplate} />
+      </GlassSection>
 
-          <Card className="border-white/10 bg-white/5 text-white">
-            <CardHeader>
-              <CardTitle>外拍与素材</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm text-white/80">
-              <div className="rounded-md border border-white/10 bg-black/20 p-3">
-                <div className="flex items-center gap-2 text-white">
-                  <Camera className="h-4 w-4" />
-                  户外采集计划
-                </div>
-                <p className="mt-1 text-xs leading-5 text-white/70">
-                  使用手机 App 快速扫图上传，自动同步到素材库并生成配色板。
-                </p>
-              </div>
-              <div className="rounded-md border border-white/10 bg-black/20 p-3">
-                <div className="flex items-center gap-2 text-white">
-                  <Lightbulb className="h-4 w-4" />
-                  AI 灵感提示
-                </div>
-                <p className="mt-1 text-xs leading-5 text-white/70">
-                  输入关键词即可生成构图建议与材质参考，可直接拖拽到画布。
-                </p>
-              </div>
-              <Button asChild variant="ghost" size="sm" className="gap-1 text-white/80 hover:text-white">
-                <Link href="/docs/creative-space">
-                  <Shapes className="h-4 w-4" />
-                  查看完整素材指南
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+      <GlassSection
+        title="视觉学习与资源"
+        description="精选色彩理论、材质制作与跨学科学习内容，保持灵感持续输入。"
+      >
+        <CreativeResourceSpotlight resources={visualResources.slice(0, 6)} />
+      </GlassSection>
     </div>
   )
 }

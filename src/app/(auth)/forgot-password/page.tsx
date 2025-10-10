@@ -1,18 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { useAuthStore } from '@/stores/authStore'
+import { Loader2, Mail, Sparkles } from 'lucide-react'
+
+import '@/styles/auth.css'
+
+import { AuthGuard } from '@/components/auth/AuthGuard'
+import { FloatingGroup } from '@/components/auth/FloatingDecoration'
+import { Illustration3D } from '@/components/auth/Illustration3D'
+import { GlassLayout, GlassSection } from '@/components/layout/GlassLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useToast } from '@/hooks/use-toast'
-import { AuthGuard } from '@/components/auth/AuthGuard'
-import { ArrowLeft, Loader2, Mail } from 'lucide-react'
+import { useAuthStore } from '@/stores/authStore'
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('请输入有效的邮箱地址'),
@@ -32,124 +37,129 @@ export default function ForgotPasswordPage() {
     },
   })
 
+  const { formState } = form
+  const { isSubmitting } = formState
+
+  const illustration = useMemo(
+    () => (
+      <div className="relative flex h-full items-center justify-center">
+        <Illustration3D type="forgot-password" />
+        <FloatingGroup />
+      </div>
+    ),
+    []
+  )
+
   const onSubmit = async (data: ForgotPasswordForm) => {
     const { error } = await resetPassword(data.email)
-    
+
     if (error) {
       toast({
         title: '发送失败',
-        description: error.message || '发送重置邮件时出现错误，请稍后重试',
+        description: error.message || '发送重置邮件时出现问题，请稍后再试',
         variant: 'destructive',
       })
-    } else {
-      setIsSubmitted(true)
-      toast({
-        title: '邮件已发送',
-        description: '请检查您的邮箱并点击重置链接',
-      })
+      return
     }
-  }
 
-  if (isSubmitted) {
-    return (
-      <AuthGuard requireAuth={false}>
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-          <Card className="w-full max-w-md">
-            <CardHeader className="space-y-1 text-center">
-              <div className="flex items-center justify-center mb-4">
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Mail className="h-6 w-6 text-primary" />
-                </div>
-              </div>
-              <CardTitle className="text-2xl">检查您的邮箱</CardTitle>
-              <CardDescription>
-                我们已向您的邮箱发送了密码重置链接
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-sm text-muted-foreground text-center">
-                <p>如果您没有收到邮件，请检查垃圾邮件文件夹</p>
-                <p className="mt-2">或者稍后重新尝试发送</p>
-              </div>
-              <div className="space-y-2">
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={() => setIsSubmitted(false)}
-                >
-                  重新发送邮件
-                </Button>
-                <Button variant="ghost" className="w-full" asChild>
-                  <Link href="/login">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    返回登录
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </AuthGuard>
-    )
+    setIsSubmitted(true)
+    toast({
+      title: '邮件已发送',
+      description: '请查收邮箱并按照提示完成密码重置。',
+    })
   }
 
   return (
     <AuthGuard requireAuth={false}>
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1">
-            <div className="flex items-center justify-center mb-4">
-              <div className="h-8 w-8 rounded-full bg-primary" />
-              <span className="ml-2 text-xl font-bold">拾光集</span>
+      <GlassLayout
+        preset="hero"
+        className="min-h-screen"
+        contentClassName="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.85fr)] items-start"
+        illustration={illustration}
+      >
+        <GlassSection
+          title="找回密码"
+          description="输入注册邮箱，我们会发送一封包含重置链接的邮件，帮助你快速恢复访问。"
+          glassStrength="soft"
+        >
+          <div className="grid gap-4 text-sm text-white/80">
+            <div className="flex items-start gap-3">
+              <Sparkles className="mt-1 h-4 w-4 text-primary" />
+              <p>安全提醒：为了保障数据安全，链接有效期有限，请尽快完成操作。</p>
             </div>
-            <CardTitle className="text-2xl text-center">重置密码</CardTitle>
-            <CardDescription className="text-center">
-              输入您的邮箱地址，我们将发送重置链接给您
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            <div className="flex items-start gap-3">
+              <Sparkles className="mt-1 h-4 w-4 text-primary" />
+              <p>若长时间未收到邮件，可检查垃圾箱或重新提交申请。</p>
+            </div>
+          </div>
+        </GlassSection>
+
+        {isSubmitted ? (
+          <GlassSection glassStrength="soft" contentClassName="items-center gap-4 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20">
+              <Mail className="h-6 w-6 text-primary" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-lg font-semibold text-white">邮件已发送</p>
+              <p className="text-sm text-muted-foreground">
+                如果在 5 分钟内没有收到邮件，请检查垃圾邮箱或再次提交。
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+              <span>
+                也可以
+                <Link href="/login" className="auth-link ml-1 text-white">
+                  返回登录页
+                </Link>
+                ，尝试其他方式。
+              </span>
+              <Button variant="outline" onClick={() => setIsSubmitted(false)}>
+                重新发送邮件
+              </Button>
+            </div>
+          </GlassSection>
+        ) : (
+          <GlassSection title="填写注册邮箱" glassStrength="soft" contentClassName="gap-6">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>邮箱</FormLabel>
+                      <FormLabel className="text-sm text-white/80">邮箱</FormLabel>
                       <FormControl>
-                        <Input
-                          type="email"
-                          placeholder="请输入您的邮箱"
-                          {...field}
-                        />
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" />
+                          <Input
+                            type="email"
+                            className="auth-input pl-11"
+                            placeholder="name@example.com"
+                            {...field}
+                          />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={form.formState.isSubmitting}
-                >
-                  {form.formState.isSubmitting && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  发送重置邮件
+
+                <Button type="submit" className="btn-gradient h-11 w-full" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting ? '正在发送...' : '发送重置邮件'}
                 </Button>
               </form>
             </Form>
-            <div className="mt-6">
-              <Button variant="ghost" className="w-full" asChild>
-                <Link href="/login">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  返回登录
-                </Link>
-              </Button>
+
+            <div className="text-center text-sm text-muted-foreground">
+              想起密码了？
+              <Link href="/login" className="auth-link ml-1 text-white">
+                返回登录
+              </Link>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </GlassSection>
+        )}
+      </GlassLayout>
     </AuthGuard>
   )
 }

@@ -210,7 +210,7 @@ export const OptimizedDashboard = ({ userId }: DashboardProps) => {
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           <Select value={selectedPeriod} onValueChange={handlePeriodChange}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-32 glass-surface border-none shadow-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -220,18 +220,28 @@ export const OptimizedDashboard = ({ userId }: DashboardProps) => {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="glass-surface border-none shadow-none">
             <Filter className="mr-2 h-4 w-4" />
             筛选
           </Button>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleExportData}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportData}
+            className="glass-surface border-none shadow-none"
+          >
             <Download className="mr-2 h-4 w-4" />
             导出
           </Button>
-          <Button variant="outline" size="sm" onClick={handleShareData}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleShareData}
+            className="glass-surface border-none shadow-none"
+          >
             <Share2 className="mr-2 h-4 w-4" />
             分享
           </Button>
@@ -241,10 +251,25 @@ export const OptimizedDashboard = ({ userId }: DashboardProps) => {
       <DashboardStats data={statsData} />
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="overview">概览</TabsTrigger>
-          <TabsTrigger value="charts">图表</TabsTrigger>
-          <TabsTrigger value="insights">洞察</TabsTrigger>
+        <TabsList className="glass-surface grid w-full grid-cols-3 gap-2 border-none p-2">
+          <TabsTrigger
+            value="overview"
+            className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white"
+          >
+            概览
+          </TabsTrigger>
+          <TabsTrigger
+            value="charts"
+            className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white"
+          >
+            图表
+          </TabsTrigger>
+          <TabsTrigger
+            value="insights"
+            className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white"
+          >
+            洞察
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">

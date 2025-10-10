@@ -1,10 +1,8 @@
-import { 
-  format, 
-  startOfDay, 
-  endOfDay, 
-  startOfWeek, 
-  endOfWeek, 
-  startOfMonth, 
+import {
+  format,
+  startOfDay,
+  endOfDay,
+  startOfMonth,
   endOfMonth,
   startOfYear,
   endOfYear,
@@ -15,12 +13,9 @@ import {
   differenceInDays,
   isWithinInterval,
   parseISO,
-  isSameDay,
-  getDay,
   startOfISOWeek,
-  endOfISOWeek
+  endOfISOWeek,
 } from 'date-fns'
-import { zhCN } from 'date-fns/locale'
 import { Diary, CheckIn, MediaFile } from '@/types/database'
 
 // 时间范围类型
@@ -232,7 +227,6 @@ export function calculateStreaks(data: AnalyticsData): { currentStreak: number; 
  */
 export function generateTrendData(data: AnalyticsData, range: TimeRange, days: number = 30): TrendData[] {
   const endDate = new Date()
-  const startDate = subDays(endDate, days - 1)
   
   const trendData: TrendData[] = []
   

@@ -137,7 +137,7 @@ export const DashboardInsights = memo<DashboardInsightsProps>(({ data }) => {
   return (
     <div className="space-y-6">
       {/* 智能洞察 */}
-      <Card>
+      <Card className="glass-surface border-none shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Lightbulb className="w-5 h-5 text-yellow-500" />
@@ -148,7 +148,7 @@ export const DashboardInsights = memo<DashboardInsightsProps>(({ data }) => {
         <CardContent>
           <div className="space-y-4">
             {insights.map((insight, index) => (
-              <div key={index} className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+              <div key={index} className="glass-surface flex items-start gap-3 rounded-xl p-4">
                 <insight.icon className={`w-5 h-5 mt-0.5 ${insight.color}`} />
                 <div>
                   <h4 className="font-medium text-sm">{insight.title}</h4>
@@ -163,7 +163,7 @@ export const DashboardInsights = memo<DashboardInsightsProps>(({ data }) => {
       </Card>
 
       {/* 热门标签 */}
-      <Card>
+      <Card className="glass-surface border-none shadow-none">
         <CardHeader>
           <CardTitle>热门标签</CardTitle>
           <CardDescription>你最常使用的标签</CardDescription>

@@ -388,7 +388,12 @@ export class VideoService {
   private async compressWithWebCodecs(blob: Blob, quality: 'low' | 'medium' | 'high'): Promise<Blob> {
     // WebCodecs API 的简化实现
     // 实际项目中需要更复杂的处理
-    console.log('Using WebCodecs for compression');
+    const settings = this.getQualitySettings(quality);
+    console.log('Using WebCodecs for compression', {
+      quality,
+      bitrate: settings.bitrate,
+      resolution: `${settings.width}x${settings.height}`
+    });
     return blob; // 暂时返回原始 blob
   }
 

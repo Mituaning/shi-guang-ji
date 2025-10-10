@@ -26,35 +26,35 @@ export function CreativeDisciplineGrid({ disciplines }: CreativeDisciplineGridPr
       {disciplines.map(discipline => {
         const Icon = disciplineIcons[discipline.id]
         return (
-          <Card key={discipline.id} className="flex flex-col border-white/10 bg-white/5 text-white">
+          <Card key={discipline.id} className="glass-surface flex flex-col">
             <CardHeader className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
                     <CardTitle>{discipline.name}</CardTitle>
-                    <p className="text-xs text-white/60">
+                    <p className="text-xs text-muted-foreground">
                       {CREATIVE_DISCIPLINE_LABEL[discipline.id]}
                     </p>
                   </div>
                 </div>
               </div>
-              <p className="text-sm leading-6 text-white/70">
+              <p className="text-sm leading-6 text-muted-foreground">
                 {discipline.description}
               </p>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col justify-between gap-4">
               <div className="flex flex-wrap gap-2">
                 {discipline.highlights.map(item => (
-                  <Badge key={item} variant="outline" className="border-white/30 text-xs text-white">
+                  <Badge key={item} variant="secondary" className="bg-muted/60 text-xs">
                     {item}
                   </Badge>
                 ))}
               </div>
               <div className="flex justify-between pt-2">
-                <Button asChild variant="secondary" className="gap-2 bg-white/15 text-white hover:bg-white/25">
+                <Button asChild variant="outline" className="gap-2">
                   <Link href={discipline.href}>
                     {discipline.ctaLabel}
                     <ArrowRight className="h-4 w-4" />

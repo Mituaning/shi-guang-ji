@@ -1,0 +1,477 @@
+/* 认证页面专用样式 */
+
+/* 动画定义 */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-10px) translateX(5px);
+  }
+  50% {
+    transform: translateY(0) translateX(10px);
+  }
+  75% {
+    transform: translateY(10px) translateX(5px);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(20px) rotate(-5deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(107, 158, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(107, 158, 255, 0.6);
+  }
+}
+
+/* 容器样式 */
+.auth-container {
+  @apply min-h-screen flex items-center justify-center py-12 px-4;
+  background: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 3D卡片样式 */
+.auth-card {
+  @apply w-full max-w-md bg-white rounded-3xl;
+  padding: 48px 40px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 10;
+  animation: fadeInUp 0.6s ease-out;
+  transition: all 0.3s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.12);
+}
+
+/* 双栏布局 */
+.auth-layout {
+  @apply flex min-h-screen;
+  background: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
+}
+
+.illustration-section {
+  @apply hidden lg:flex lg:w-1/2 items-center justify-center p-12;
+  position: relative;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.form-section {
+  @apply w-full lg:w-1/2 flex items-center justify-center p-8;
+  position: relative;
+}
+
+/* 输入框样式 */
+.auth-input {
+  @apply w-full h-12 px-5 text-sm;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #F8F9FA;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.auth-input:focus {
+  background: white;
+  border-color: #6B9EFF;
+  box-shadow: 0 0 0 3px rgba(107, 158, 255, 0.1);
+}
+
+.auth-input::placeholder {
+  color: #B8B8B8;
+}
+
+.auth-input.error {
+  animation: shake 0.5s ease-in-out;
+  border-color: #FF6B6B;
+  background: #FFF5F5;
+}
+
+/* 按钮样式 */
+.btn-auth-primary {
+  @apply w-full h-12 text-white font-medium rounded-xl;
+  background: linear-gradient(90deg, #6B9EFF 0%, #8B7EFF 100%);
+  box-shadow: 0 8px 24px rgba(107, 158, 255, 0.25);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-auth-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-auth-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(107, 158, 255, 0.35);
+}
+
+.btn-auth-primary:hover::before {
+  left: 100%;
+}
+
+.btn-auth-primary:active {
+  transform: translateY(0);
+}
+
+.btn-auth-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 第三方登录按钮 */
+.btn-social {
+  @apply flex items-center justify-center gap-2 px-4 py-2 rounded-lg;
+  border: 1px solid #E8E8E8;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.btn-social:hover {
+  border-color: #6B9EFF;
+  background: #F8F9FA;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* 分割线 */
+.auth-divider {
+  @apply relative my-8;
+}
+
+.auth-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #E8E8E8, transparent);
+}
+
+.auth-divider span {
+  @apply relative px-4 bg-white text-sm text-gray-500;
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 浮动装饰元素 */
+.floating-element {
+  position: absolute;
+  animation: float 6s ease-in-out infinite;
+  z-index: 1;
+}
+
+.floating-elements-group {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 3D插画容器 */
+.illustration-3d-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.illustration-3d-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+}
+
+/* 动画类 */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 7s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.animate-bounce {
+  animation: bounce 2s ease-in-out infinite;
+}
+
+/* 背景装饰球 */
+.bg-decoration-ball {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.1;
+  filter: blur(100px);
+  animation: float-slow 10s ease-in-out infinite;
+}
+
+.bg-ball-1 {
+  top: -20%;
+  right: -10%;
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
+}
+
+.bg-ball-2 {
+  bottom: -20%;
+  left: -10%;
+  width: 350px;
+  height: 350px;
+  background: linear-gradient(135deg, #8B7EFF, #6B9EFF);
+  animation-delay: 3s;
+}
+
+.bg-ball-3 {
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, #FFB366, #FF6B6B);
+  transform: translate(-50%, -50%);
+  animation-delay: 5s;
+}
+
+/* 响应式设计 */
+@media (max-width: 1199px) {
+  .auth-layout {
+    flex-direction: column;
+  }
+
+  .illustration-section {
+    @apply w-full h-64 lg:h-80;
+    padding: 2rem;
+  }
+
+  .form-section {
+    @apply w-full;
+  }
+
+  .auth-card {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .illustration-section {
+    @apply hidden;
+  }
+
+  .auth-container {
+    background: white;
+    padding: 20px;
+  }
+
+  .auth-card {
+    box-shadow: none;
+    padding: 24px 20px;
+    background: white;
+  }
+
+  .btn-auth-primary {
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .auth-input {
+    height: 48px;
+    font-size: 14px;
+  }
+
+  .bg-decoration-ball {
+    display: none;
+  }
+}
+
+/* 三角形装饰 */
+.triangle-shape {
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 20px solid currentColor;
+}
+
+/* 记住我复选框样式 */
+.remember-checkbox {
+  @apply flex items-center gap-2 text-sm;
+}
+
+.remember-checkbox input[type="checkbox"] {
+  @apply w-4 h-4 rounded;
+  border: 1px solid #E8E8E8;
+  transition: all 0.2s ease;
+}
+
+.remember-checkbox input[type="checkbox"]:checked {
+  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
+  border-color: #6B9EFF;
+}
+
+/* 链接样式 */
+.auth-link {
+  @apply text-sm;
+  color: #6B9EFF;
+  transition: all 0.2s ease;
+}
+
+.auth-link:hover {
+  color: #5A8EEF;
+  text-decoration: underline;
+}
+
+/* 标题渐变 */
+.title-gradient {
+  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 加载动画 */
+.loading-spinner {
+  @apply inline-block w-4 h-4 border-2 border-white rounded-full;
+  border-top-color: transparent;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 成功/错误消息样式 */
+.auth-message {
+  @apply p-3 rounded-lg text-sm mb-4;
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.auth-message.success {
+  background: #E8F8EA;
+  color: #2D7F3E;
+  border: 1px solid #51CF66;
+}
+
+.auth-message.error {
+  background: #FFF5F5;
+  color: #D93025;
+  border: 1px solid #FF6B6B;
+}
+
+/* 验证码输入框组 */
+.verification-group {
+  @apply flex gap-3;
+}
+
+.verification-input {
+  flex: 1;
+}
+
+.btn-send-code {
+  @apply px-4 py-2 rounded-lg text-sm font-medium;
+  min-width: 120px;
+  border: 1px solid #6B9EFF;
+  background: white;
+  color: #6B9EFF;
+  transition: all 0.3s ease;
+}
+
+.btn-send-code:hover:not(:disabled) {
+  background: #6B9EFF;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(107, 158, 255, 0.25);
+}
+
+.btn-send-code:disabled {
+  background: #F5F5F5;
+  border-color: #E8E8E8;
+  color: #B8B8B8;
+  cursor: not-allowed;
+  transform: none;
+}

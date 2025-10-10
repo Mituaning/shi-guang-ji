@@ -12,7 +12,7 @@ export const diaryUtils = {
         month: 'long',
         day: 'numeric'
       });
-    } catch (error) {
+    } catch {
       return dateString;
     }
   },

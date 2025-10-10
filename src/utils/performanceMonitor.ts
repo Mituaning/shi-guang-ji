@@ -18,6 +18,14 @@ interface ComponentMetrics {
   lastRenderTime: number;
 }
 
+type PerformanceWithMemory = Performance & {
+  memory?: {
+    usedJSHeapSize: number;
+    totalJSHeapSize: number;
+    jsHeapSizeLimit: number;
+  };
+};
+
 class PerformanceMonitor {
   private static instance: PerformanceMonitor;
   private metrics: PerformanceMetrics;
@@ -123,8 +131,10 @@ class PerformanceMonitor {
   // 测量内存使用
   private measureMemoryUsage(): void {
     if ('memory' in performance) {
-      const memory = (performance as any).memory;
-      this.metrics.memoryUsage = memory.usedJSHeapSize / 1024 / 1024; // MB
+      const memory = (performance as PerformanceWithMemory).memory;
+      if (memory) {
+        this.metrics.memoryUsage = memory.usedJSHeapSize / 1024 / 1024; // MB
+      }
     }
   }
 

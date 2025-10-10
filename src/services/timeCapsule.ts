@@ -1,5 +1,5 @@
 // 时间胶囊服务 - 管理未来信件、定时开启和提醒
-import { TimeCapsule, DiaryEntry } from '@/types/features';
+import { TimeCapsule } from '@/types/features';
 
 export interface TimeCapsuleData extends TimeCapsule {
   title: string;
@@ -14,8 +14,33 @@ export interface TimeCapsuleData extends TimeCapsule {
   };
 }
 
+export type StoredTimeCapsule = Omit<TimeCapsuleData, 'createdAt' | 'openDate'> & {
+  createdAt: string;
+  openDate: string;
+};
+
+export interface TimeCapsuleReminder {
+  capsuleId: string;
+  date: string;
+  days: number;
+  sent: boolean;
+}
+
+interface CreateTimeCapsuleInput {
+  userId: string;
+  diaryId?: string;
+  title: string;
+  content: string;
+  openDate: Date;
+  type: TimeCapsuleData['type'];
+  recipientEmail?: string;
+  message?: string;
+  media?: string[];
+}
+
 export class TimeCapsuleService {
   private readonly STORAGE_KEY = 'time_capsules';
+  private readonly REMINDER_STORAGE_KEY = 'time_capsule_reminders';
   private checkInterval: NodeJS.Timeout | null = null;
 
   constructor() {
@@ -24,17 +49,7 @@ export class TimeCapsuleService {
   }
 
   // 创建时间胶囊
-  async createCapsule(data: {
-    userId: string;
-    diaryId?: string;
-    title: string;
-    content: string;
-    openDate: Date;
-    type: TimeCapsuleData['type'];
-    recipientEmail?: string;
-    message?: string;
-    media?: string[];
-  }): Promise<TimeCapsuleData> {
+  async createCapsule(data: CreateTimeCapsuleInput): Promise<TimeCapsuleData> {
     const capsule: TimeCapsuleData = {
       id: this.generateId(),
       diaryId: data.diaryId || this.generateId(),
@@ -75,12 +90,12 @@ export class TimeCapsuleService {
   async getAllCapsules(userId: string): Promise<TimeCapsuleData[]> {
     const stored = localStorage.getItem(`${this.STORAGE_KEY}_${userId}`);
     if (stored) {
-      const capsules = JSON.parse(stored);
+      const capsules: StoredTimeCapsule[] = JSON.parse(stored);
       // 转换日期字符串
-      return capsules.map((c: any) => ({
-        ...c,
-        openDate: new Date(c.openDate),
-        createdAt: new Date(c.createdAt)
+      return capsules.map(capsule => ({
+        ...capsule,
+        openDate: new Date(capsule.openDate),
+        createdAt: new Date(capsule.createdAt)
       }));
     }
     return [];
@@ -90,7 +105,7 @@ export class TimeCapsuleService {
   async getOpenableCapsules(userId: string): Promise<TimeCapsuleData[]> {
     const capsules = await this.getAllCapsules(userId);
     const now = new Date();
-    return capsules.filter(c => !c.isOpened && new Date(c.openDate) <= now);
+    return capsules.filter(capsule => !capsule.isOpened && new Date(capsule.openDate) <= now);
   }
 
   // 获取即将开启的胶囊
@@ -163,7 +178,6 @@ export class TimeCapsuleService {
     averageDaysToOpen: number;
   }> {
     const capsules = await this.getAllCapsules(userId);
-    const now = new Date();
     const thirtyDaysFromNow = new Date();
     thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
 
@@ -221,13 +235,13 @@ export class TimeCapsuleService {
       }
     });
 
-    localStorage.setItem('time_capsule_reminders', JSON.stringify(reminders));
+    localStorage.setItem(this.REMINDER_STORAGE_KEY, JSON.stringify(reminders));
   }
 
   // 获取所有提醒
-  private getReminders(): any[] {
-    const stored = localStorage.getItem('time_capsule_reminders');
-    return stored ? JSON.parse(stored) : [];
+  private getReminders(): TimeCapsuleReminder[] {
+    const stored = localStorage.getItem(this.REMINDER_STORAGE_KEY);
+    return stored ? (JSON.parse(stored) as TimeCapsuleReminder[]) : [];
   }
 
   // 检查并发送提醒
@@ -236,7 +250,7 @@ export class TimeCapsuleService {
     const now = new Date();
     let updated = false;
 
-    reminders.forEach((reminder: any) => {
+    reminders.forEach(reminder => {
       if (!reminder.sent && new Date(reminder.date) <= now) {
         // 发送提醒（这里可以调用实际的通知API）
         console.log(`提醒：时间胶囊将在 ${reminder.days} 天后开启`);
@@ -246,7 +260,7 @@ export class TimeCapsuleService {
     });
 
     if (updated) {
-      localStorage.setItem('time_capsule_reminders', JSON.stringify(reminders));
+      localStorage.setItem(this.REMINDER_STORAGE_KEY, JSON.stringify(reminders));
     }
   }
 
@@ -288,7 +302,7 @@ export class TimeCapsuleService {
       const openable = await this.getOpenableCapsules(userId);
       if (openable.length > 0) {
         // 发送通知
-        this.notifyOpenableCapsules(userId, openable);
+        await this.notifyOpenableCapsules(userId, openable);
       }
     }
   }
@@ -300,7 +314,7 @@ export class TimeCapsuleService {
   }
 
   // 通知可打开的胶囊
-  private notifyOpenableCapsules(userId: string, capsules: TimeCapsuleData[]) {
+  private async notifyOpenableCapsules(userId: string, capsules: TimeCapsuleData[]) {
     capsules.forEach(capsule => {
       if (!capsule.reminderSent) {
         console.log(`用户 ${userId} 的时间胶囊 "${capsule.title}" 可以打开了！`);
@@ -310,16 +324,15 @@ export class TimeCapsuleService {
     });
 
     // 保存更新
-    this.getAllCapsules(userId).then(allCapsules => {
-      const updated = allCapsules.map(c => {
-        const openable = capsules.find(oc => oc.id === c.id);
-        if (openable) {
-          c.reminderSent = true;
-        }
-        return c;
-      });
-      this.saveCapsules(userId, updated);
+    const allCapsules = await this.getAllCapsules(userId);
+    const updated = allCapsules.map(capsuleItem => {
+      const openable = capsules.find(oc => oc.id === capsuleItem.id);
+      if (openable) {
+        capsuleItem.reminderSent = true;
+      }
+      return capsuleItem;
     });
+    this.saveCapsules(userId, updated);
   }
 
   // 胶囊打开事件
@@ -337,7 +350,13 @@ export class TimeCapsuleService {
 
   // 保存胶囊数据
   private saveCapsules(userId: string, capsules: TimeCapsuleData[]): void {
-    localStorage.setItem(`${this.STORAGE_KEY}_${userId}`, JSON.stringify(capsules));
+    const serialized: StoredTimeCapsule[] = capsules.map(capsule => ({
+      ...capsule,
+      openDate: capsule.openDate.toISOString(),
+      createdAt: capsule.createdAt.toISOString()
+    }));
+
+    localStorage.setItem(`${this.STORAGE_KEY}_${userId}`, JSON.stringify(serialized));
   }
 
   // 生成唯一ID

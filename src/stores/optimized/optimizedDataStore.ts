@@ -1,9 +1,19 @@
-import { createOptimizedStore, createLazyAction, persistStore } from './storeOptimizations'
+import { createOptimizedStore, persistStore } from './storeOptimizations'
 import type { Diary, CheckIn, MediaFile } from '@/types/database'
 
 // Export format types
 export type ExportFormat = 'json' | 'csv' | 'pdf' | 'zip'
 export type DataType = 'diary' | 'checkin' | 'media' | 'all'
+
+export interface ExportPayload {
+  diaries?: Diary[];
+  checkIns?: CheckIn[];
+  mediaFiles?: MediaFile[];
+  tags?: string[];
+  [key: string]: unknown;
+}
+
+export type PreviewRecord = Record<string, unknown>
 
 // Progress interface
 export interface Progress {
@@ -41,7 +51,7 @@ interface DataState {
   importing: boolean
   importProgress: Progress | null
   importResult: ImportResult | null
-  previewData: any[] | null
+  previewData: PreviewRecord[] | null
   error: string | null
 }
 
@@ -51,8 +61,10 @@ const loadPapaparse = () => import('papaparse')
 const loadJsPDF = () => import('jspdf')
 const loadJSZip = () => import('jszip')
 
+const toArray = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : [])
+
 // Create lazy export actions
-const lazyExportToJSON = async (data: any, filename: string): Promise<ExportResult> => {
+const lazyExportToJSON = async (data: ExportPayload, filename: string): Promise<ExportResult> => {
   const FileSaver = await loadFileSaver()
   const jsonData = {
     exportInfo: {
@@ -79,7 +91,7 @@ const lazyExportToJSON = async (data: any, filename: string): Promise<ExportResu
   }
 }
 
-const lazyExportToCSV = async (data: any, filename: string): Promise<ExportResult> => {
+const lazyExportToCSV = async (data: ExportPayload, filename: string): Promise<ExportResult> => {
   const [papa, zip, fileSaver] = await Promise.all([
     loadPapaparse(),
     loadJSZip(),
@@ -128,11 +140,8 @@ const lazyExportToCSV = async (data: any, filename: string): Promise<ExportResul
   }
 }
 
-const lazyExportToPDF = async (data: any, filename: string): Promise<ExportResult> => {
-  const [jspdf, fileSaver] = await Promise.all([
-    loadJsPDF(),
-    loadFileSaver()
-  ])
+const lazyExportToPDF = async (data: ExportPayload, filename: string): Promise<ExportResult> => {
+  const jspdf = await loadJsPDF()
   const { jsPDF } = jspdf
   
   const pdf = new jsPDF()
@@ -187,7 +196,7 @@ const lazyExportToPDF = async (data: any, filename: string): Promise<ExportResul
 
 // Optimized data store
 export const useOptimizedDataStore = createOptimizedStore<DataState & {
-  exportData: (data: any, format: ExportFormat, filename: string) => Promise<void>
+  exportData: (data: ExportPayload, format: ExportFormat, filename: string) => Promise<void>
   importData: (file: File, format: 'json' | 'csv') => Promise<ImportResult>
   clearResults: () => void
   setError: (error: string | null) => void
@@ -203,7 +212,7 @@ export const useOptimizedDataStore = createOptimizedStore<DataState & {
   error: null,
 
   // Export data with lazy loading
-  exportData: async (data, format, filename) => {
+  exportData: async (data: ExportPayload, format, filename) => {
     set({ exporting: true, exportProgress: null, exportResult: null, error: null })
 
     try {
@@ -260,7 +269,7 @@ export const useOptimizedDataStore = createOptimizedStore<DataState & {
   },
 
   // Import data with lazy loading
-  importData: async (file, format) => {
+  importData: async (file: File, format: 'json' | 'csv') => {
     set({ importing: true, importProgress: null, importResult: null, error: null })
 
     try {
@@ -274,7 +283,7 @@ export const useOptimizedDataStore = createOptimizedStore<DataState & {
         }
       })
 
-      let importedData: any
+      let importedData: unknown
       
       if (format === 'json') {
         const text = await file.text()
@@ -282,9 +291,9 @@ export const useOptimizedDataStore = createOptimizedStore<DataState & {
       } else if (format === 'csv') {
         const Papa = (await loadPapaparse()).default
         const text = await file.text()
-        importedData = Papa.parse(text, { 
-          header: true, 
-          skipEmptyLines: true 
+        importedData = Papa.parse<Record<string, string>>(text, {
+          header: true,
+          skipEmptyLines: true
         }).data
       } else {
         throw new Error(`不支持的导入格式: ${format}`)
@@ -301,10 +310,15 @@ export const useOptimizedDataStore = createOptimizedStore<DataState & {
       })
 
       // Simple validation
+      const parsedData: Partial<ExportPayload> =
+        typeof importedData === 'object' && importedData !== null
+          ? importedData as Partial<ExportPayload>
+          : {}
+
       const validatedData = {
-        diaries: Array.isArray(importedData.diaries) ? importedData.diaries : [],
-        checkIns: Array.isArray(importedData.checkIns) ? importedData.checkIns : [],
-        mediaFiles: Array.isArray(importedData.mediaFiles) ? importedData.mediaFiles : []
+        diaries: toArray<Diary>(parsedData.diaries),
+        checkIns: toArray<CheckIn>(parsedData.checkIns),
+        mediaFiles: toArray<MediaFile>(parsedData.mediaFiles)
       }
 
       const result: ImportResult = {

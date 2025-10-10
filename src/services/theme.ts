@@ -1,5 +1,5 @@
 // 主题服务 - 管理应用主题和样式
-import { Theme, ThemeColors, ThemeFonts } from '@/types/features';
+import { Theme } from '@/types/features';
 
 // 预设主题
 export const PRESET_THEMES: Record<string, Theme> = {
@@ -404,7 +404,7 @@ export class ThemeService {
       localStorage.setItem(this.CUSTOM_THEMES_KEY, JSON.stringify(customThemes));
       
       return theme;
-    } catch (error) {
+    } catch {
       throw new Error('无效的主题配置');
     }
   }

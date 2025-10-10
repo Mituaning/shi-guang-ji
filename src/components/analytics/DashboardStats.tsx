@@ -31,7 +31,7 @@ const StatCard = memo<{
   icon: React.ElementType;
   iconColor: string;
 }>(({ title, value, change, changeType = 'neutral', icon: Icon, iconColor }) => (
-  <Card>
+  <Card className="glass-surface border-none shadow-none">
     <CardContent className="p-6">
       <div className="flex items-center justify-between">
         <div>
@@ -93,7 +93,7 @@ export const DashboardStats = memo<DashboardStatsProps>(({ data }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat, index) => (
         <StatCard
           key={index}

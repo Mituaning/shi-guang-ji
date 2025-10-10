@@ -81,8 +81,8 @@ export function DataManager({ className }: DataManagerProps) {
   } = useDataStore()
 
   return (
-    <div className={cn("w-full max-w-4xl mx-auto", className)}>
-      <Card className="border-gradient glassmorphism">
+    <div className={cn('w-full max-w-4xl mx-auto', className)}>
+      <Card className="glass-surface border-none shadow-none">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center mb-4">
             <Database className="h-8 w-8 text-primary mr-3" />
@@ -100,18 +100,27 @@ export function DataManager({ className }: DataManagerProps) {
               setActiveTab(value as 'export' | 'import' | 'backup')
             }
           >
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="export" className="flex items-center space-x-2">
+            <TabsList className="glass-surface grid w-full grid-cols-3 gap-2 border-none p-2">
+              <TabsTrigger
+                value="export"
+                className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white flex items-center justify-center gap-2"
+              >
                 <Download className="h-4 w-4" />
-                <span>导出数据</span>
+                导出数据
               </TabsTrigger>
-              <TabsTrigger value="import" className="flex items-center space-x-2">
+              <TabsTrigger
+                value="import"
+                className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white flex items-center justify-center gap-2"
+              >
                 <Upload className="h-4 w-4" />
-                <span>导入数据</span>
+                导入数据
               </TabsTrigger>
-              <TabsTrigger value="backup" className="flex items-center space-x-2">
+              <TabsTrigger
+                value="backup"
+                className="rounded-xl py-2 text-sm font-medium data-[state=active]:btn-gradient data-[state=active]:text-white flex items-center justify-center gap-2"
+              >
                 <Archive className="h-4 w-4" />
-                <span>备份管理</span>
+                备份管理
               </TabsTrigger>
             </TabsList>
 

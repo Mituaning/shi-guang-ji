@@ -18,7 +18,7 @@ export interface DiaryEntry {
   createdAt: Date;
   updatedAt: Date;
   scheduledFor?: Date; // 时间胶囊
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 // ============= 媒体相关 =============

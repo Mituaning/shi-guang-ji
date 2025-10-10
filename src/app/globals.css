@@ -46,6 +46,26 @@
     --gradient-from: 249 95% 63%;
     --gradient-to: 279 95% 75%;
 
+    /* 玻璃材质变量 */
+    --glass-bg-rgb: 255 255 255;
+    --glass-bg-alpha: 0.78;
+    --glass-bg-soft-alpha: 0.65;
+    --glass-border-rgb: 255 255 255;
+    --glass-border-alpha: 0.38;
+    --glass-border-strong-alpha: 0.55;
+    --glass-blur: 18px;
+    --glass-shadow: 0 20px 60px rgba(22, 36, 71, 0.18);
+    --glass-shadow-hover: 0 25px 70px rgba(22, 36, 71, 0.24);
+    --glass-glow-primary: 107 158 255;
+    --glass-glow-accent: 139 126 255;
+    --glass-glow-primary-alpha: 0.45;
+    --glass-glow-accent-alpha: 0.45;
+
+    /* 背景装饰变量 */
+    --orb-primary: 107 158 255 / 0.18;
+    --orb-secondary: 139 126 255 / 0.15;
+    --orb-tertiary: 104 211 255 / 0.12;
+
     /* 心情颜色变量 */
     --mood-happy: 45 93% 47%;
     --mood-excited: 12 76% 61%;
@@ -145,6 +165,107 @@
     background: hsl(var(--background) / 0.8);
     backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  .glass-surface {
+    position: relative;
+    background: rgb(var(--glass-bg-rgb) / var(--glass-bg-alpha));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid rgb(var(--glass-border-rgb) / var(--glass-border-alpha));
+    border-radius: calc(var(--radius) * 1.5);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border 0.3s ease;
+  }
+
+  .glass-surface::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgba(255,255,255,0.28), rgba(255,255,255,0.05));
+    pointer-events: none;
+    mix-blend-mode: lighten;
+    opacity: 0.85;
+  }
+
+  .glass-surface:hover {
+    box-shadow: var(--glass-shadow-hover);
+    border-color: rgba(var(--glass-border-strong));
+    transform: translateY(-2px);
+  }
+
+  .glass-surface[data-layer="soft"] {
+    background: rgb(var(--glass-bg-rgb) / var(--glass-bg-soft-alpha));
+    border-color: rgb(var(--glass-border-rgb) / calc(var(--glass-border-alpha) * 0.8));
+  }
+
+  .glass-ring {
+    position: relative;
+    border-radius: calc(var(--radius) * 2);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgb(var(--glass-border-rgb) / var(--glass-border-alpha));
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.22),
+      0 12px 40px rgb(var(--glass-glow-primary) / var(--glass-glow-primary-alpha));
+  }
+
+  .glow-shadow {
+    box-shadow:
+      0 20px 50px rgb(var(--glass-glow-primary) / var(--glass-glow-primary-alpha)),
+      0 0 30px rgb(var(--glass-glow-accent) / var(--glass-glow-accent-alpha));
+  }
+
+  .gradient-outline {
+    position: relative;
+    border-radius: calc(var(--radius) * 1.5);
+  }
+
+  .gradient-outline::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, hsl(var(--gradient-from)), hsl(var(--gradient-to)));
+    padding: 2px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .gradient-outline > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 30%, rgb(var(--orb-primary)), transparent 60%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  .orb[data-variant="secondary"] {
+    background: radial-gradient(circle at 50% 50%, rgb(var(--orb-secondary)), transparent 65%);
+  }
+
+  .orb[data-variant="tertiary"] {
+    background: radial-gradient(circle at 40% 40%, rgb(var(--orb-tertiary)), transparent 70%);
+  }
+
+  .orb[data-size="sm"] { width: 120px; height: 120px; filter: blur(12px); }
+  .orb[data-size="md"] { width: 220px; height: 220px; filter: blur(18px); }
+  .orb[data-size="lg"] { width: 360px; height: 360px; filter: blur(24px); }
+
+  .orb[data-animate="float"] {
+    animation: float 12s ease-in-out infinite;
+  }
+
+  .orb[data-animate="pulse"] {
+    animation: pulse-glow 8s ease-in-out infinite;
   }
 
   /* 主题切换动画 */

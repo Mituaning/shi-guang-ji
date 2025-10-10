@@ -5,6 +5,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Sparkles } from 'lucide-react'
+
+import '@/styles/auth.css'
+
+import { OrbLayer } from '@/components/decorations/OrbLayer'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -19,22 +23,21 @@ export function CreativeSpaceLayout({ children }: PropsWithChildren) {
   const pathname = usePathname()
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#130E33] via-[#0B1028] to-[#05070F] text-white">
-      <div className="pointer-events-none absolute -left-20 top-10 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[480px] w-[480px] rounded-full bg-blue-400/30 blur-[220px]" />
+    <div className="relative min-h-screen app-gradient-bg overflow-hidden">
+      <OrbLayer preset="hero" className="z-0" disableAnimations />
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b border-white/10 bg-black/40 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-border/60 bg-background/70 backdrop-blur">
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
             <div className="flex items-center gap-3">
-              <Button asChild variant="ghost" size="sm" className="gap-2 text-sm text-white/80">
+              <Button asChild variant="ghost" size="sm" className="gap-2 text-sm">
                 <Link href="/dashboard">
                   <ArrowLeft className="h-4 w-4" />
                   返回仪表盘
                 </Link>
               </Button>
-              <div className="hidden h-8 w-px bg-white/10 sm:block" />
-              <div className="flex items-center gap-2 text-sm uppercase tracking-[0.2em] text-white/70">
+              <div className="hidden h-8 w-px bg-border sm:block" />
+              <div className="flex items-center gap-2 text-sm uppercase tracking-[0.2em] text-muted-foreground">
                 <Sparkles className="h-4 w-4 text-primary" />
                 CREATIVE SPACE
               </div>
@@ -50,8 +53,8 @@ export function CreativeSpaceLayout({ children }: PropsWithChildren) {
                     className={cn(
                       'rounded-full px-4 py-2 text-sm transition-colors',
                       isActive
-                        ? 'bg-white/15 text-white shadow-sm'
-                        : 'text-white/70 hover:bg-white/10 hover:text-white'
+                        ? 'btn-gradient text-white shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                     )}
                   >
                     {item.label}
@@ -59,7 +62,7 @@ export function CreativeSpaceLayout({ children }: PropsWithChildren) {
                 )
               })}
             </nav>
-            <Button asChild variant="ghost" size="sm" className="gap-2 text-white/80 hover:text-white sm:hidden">
+            <Button asChild variant="ghost" size="sm" className="gap-2 sm:hidden">
               <Link href="/creative-space/music">
                 <Sparkles className="h-4 w-4" />
                 音乐工作台
@@ -78,9 +81,7 @@ export function CreativeSpaceLayout({ children }: PropsWithChildren) {
               transition={{ duration: 0.4, ease: 'easeOut' }}
               className="mx-auto w-full max-w-6xl px-6 py-12"
             >
-              <div className="space-y-12 text-white">
-                {children}
-              </div>
+              <div className="space-y-12">{children}</div>
             </motion.div>
           </AnimatePresence>
         </main>

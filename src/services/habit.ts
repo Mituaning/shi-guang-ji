@@ -1,6 +1,15 @@
 // 习惯追踪服务 - 管理写作习惯、成就和统计
 import { HabitTracking, Achievement, WritingStatistics, EmotionType } from '@/types/features';
 
+interface HabitEntryData {
+  wordCount: number;
+  tags: string[];
+  emotion?: EmotionType;
+  hasPhoto?: boolean;
+  hasAudio?: boolean;
+  createdAt: Date;
+}
+
 export class HabitTrackingService {
   private readonly STORAGE_KEY = 'habit_tracking_data';
   private readonly ACHIEVEMENT_DEFINITIONS: Achievement[] = [
@@ -38,7 +47,7 @@ export class HabitTrackingService {
       const data = JSON.parse(stored);
       // 转换日期字符串为 Date 对象
       data.lastEntryDate = new Date(data.lastEntryDate);
-      data.achievements = data.achievements.map((a: any) => ({
+      data.achievements = data.achievements.map((a: Achievement) => ({
         ...a,
         unlockedAt: a.unlockedAt ? new Date(a.unlockedAt) : undefined
       }));
@@ -66,14 +75,7 @@ export class HabitTrackingService {
   // 更新习惯追踪数据
   async updateTracking(
     userId: string,
-    entryData: {
-      wordCount: number;
-      tags: string[];
-      emotion?: EmotionType;
-      hasPhoto?: boolean;
-      hasAudio?: boolean;
-      createdAt: Date;
-    }
+    entryData: HabitEntryData
   ): Promise<HabitTracking> {
     const tracking = await this.getTrackingData(userId);
     const now = new Date();
@@ -220,7 +222,7 @@ export class HabitTrackingService {
   // 私有方法：检查成就解锁
   private checkAchievements(
     tracking: HabitTracking,
-    entryData: any
+    entryData: HabitEntryData
   ): Achievement[] {
     const newAchievements: Achievement[] = [];
     const unlockedIds = new Set(tracking.achievements.map(a => a.id));

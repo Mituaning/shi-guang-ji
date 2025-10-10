@@ -97,7 +97,7 @@ export const FEATURES_CONFIG = {
     enabled: true,
     maxFutureYears: 10,
     reminderDays: [30, 7, 1], // 提前提醒天数
-    allowEdit: false, // 创建后不可编辑
+    allowEdit: false, // 创建后不可编?
     notifications: {
       email: true,
       push: true,
@@ -117,8 +117,8 @@ export const FEATURES_CONFIG = {
       geoTagging: true
     },
     privacy: {
-      fuzzyLocation: true, // 模糊化精确位置
-      shareLocation: false // 默认不分享位置
+      fuzzyLocation: true, // 模糊化精确位?
+      shareLocation: false // 默认不分享位?
     }
   },
 
@@ -234,10 +234,10 @@ export const FEATURES_CONFIG = {
     }
   },
 
-  // 实验性功能
+  // 实验性功?
   experimental: {
     ar: false, // AR 日记
-    blockchain: false, // 区块链存证
+    blockchain: false, // 区块链存?
     ai3d: false, // AI 3D 场景生成
     voiceClone: false // 声音克隆
   },
@@ -259,7 +259,7 @@ export const FEATURES_CONFIG = {
         currency: 'CNY',
         features: ['all'],
         limits: {
-          entriesPerMonth: -1, // 无限制
+          entriesPerMonth: -1, // 无限?
           mediaUploadSize: 100 * 1024 * 1024,
           aiRequestsPerDay: 1000
         }
@@ -274,30 +274,44 @@ export const FEATURES_CONFIG = {
   }
 };
 
-// 功能开关
+// 功能开?
+type FeatureNode = Record<string, unknown>;
+
 export const isFeatureEnabled = (feature: string): boolean => {
   const path = feature.split('.');
-  let config: any = FEATURES_CONFIG;
-  
+  let config: unknown = FEATURES_CONFIG;
+
   for (const key of path) {
-    if (config[key] === undefined) return false;
-    config = config[key];
+    if (!config || typeof config !== 'object' || !(key in (config as FeatureNode))) {
+      return false;
+    }
+    config = (config as FeatureNode)[key];
   }
-  
-  return config === true || (typeof config === 'object' && config.enabled === true);
+
+  if (typeof config === 'boolean') {
+    return config;
+  }
+
+  if (config && typeof config === 'object' && 'enabled' in config) {
+    return Boolean((config as { enabled?: boolean }).enabled);
+  }
+
+  return false;
 };
 
 // 获取功能配置
-export const getFeatureConfig = (feature: string): any => {
+export const getFeatureConfig = <T = unknown>(feature: string): T | null => {
   const path = feature.split('.');
-  let config: any = FEATURES_CONFIG;
-  
+  let config: unknown = FEATURES_CONFIG;
+
   for (const key of path) {
-    if (config[key] === undefined) return null;
-    config = config[key];
+    if (!config || typeof config !== 'object' || !(key in (config as FeatureNode))) {
+      return null;
+    }
+    config = (config as FeatureNode)[key];
   }
-  
-  return config;
+
+  return config as T;
 };
 
 // 导出类型
