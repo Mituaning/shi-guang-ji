@@ -139,7 +139,7 @@ export default function MediaPage() {
     return [
       { label: '总文件数', value: totalCount.toString(), accent: 'text-gradient-primary' },
       { label: '图片', value: imageCount.toString(), accent: 'text-blue-500' },
-      { label: '视频', value: videoCount.toString(), accent: 'text-purple-500' },
+      { label: '视频', value: videoCount.toString(), accent: 'text-blue-500' },
       { label: '存储总量', value: mediaUtils.formatFileSize(totalSize), accent: 'text-emerald-500' },
     ]
   }, [mediaFiles, totalCount])

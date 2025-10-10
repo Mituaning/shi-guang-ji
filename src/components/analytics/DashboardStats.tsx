@@ -88,7 +88,7 @@ export const DashboardStats = memo<DashboardStatsProps>(({ data }) => {
       change: data.streakDays >= 7 ? '坚持得很好' : '继续加油',
       changeType: data.streakDays >= 7 ? 'positive' as const : 'neutral' as const,
       icon: Calendar,
-      iconColor: 'text-purple-500'
+      iconColor: 'text-blue-500'
     }
   ];
 

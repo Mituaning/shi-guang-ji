@@ -119,7 +119,7 @@ export const ShareActions = memo<ShareActionsProps>(({ cardRef, onShare }) => {
       platform: 'instagram' as SharePlatform,
       icon: Instagram,
       label: 'Instagram',
-      color: 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
+      color: 'bg-gradient-to-r from-blue-500 to-pink-500 hover:from-blue-600 hover:to-pink-600'
     },
     {
       platform: 'wechat' as SharePlatform,

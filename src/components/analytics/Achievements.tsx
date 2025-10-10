@@ -367,11 +367,11 @@ export function StreakDisplay({ currentStreak, longestStreak, className }: Strea
             </div>
             <div className={cn(
               "flex items-center space-x-1",
-              currentStreak >= 30 ? "text-purple-600" : "text-muted-foreground"
+              currentStreak >= 30 ? "text-blue-600" : "text-muted-foreground"
             )}>
               <div className={cn(
                 "w-2 h-2 rounded-full",
-                currentStreak >= 30 ? "bg-purple-500" : "bg-muted-foreground"
+                currentStreak >= 30 ? "bg-blue-500" : "bg-muted-foreground"
               )} />
               <span>专家(30天)</span>
             </div>
@@ -413,7 +413,7 @@ export function RecentAchievements({ achievements, limit = 3, className }: Recen
     <Card className={className}>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
-          <Award className="h-5 w-5 text-purple-500" />
+          <Award className="h-5 w-5 text-blue-500" />
           <span>最近解锁</span>
         </CardTitle>
         <CardDescription>
@@ -426,20 +426,20 @@ export function RecentAchievements({ achievements, limit = 3, className }: Recen
           {recentAchievements.map((achievement) => (
             <div
               key={achievement.id}
-              className="flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200"
+              className="flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-blue-50 to-pink-50 border border-blue-200"
             >
               <div className="text-2xl flex-shrink-0">
                 {achievement.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-sm text-purple-700">
+                <h4 className="font-semibold text-sm text-blue-700">
                   {achievement.name}
                 </h4>
-                <p className="text-xs text-purple-600">
+                <p className="text-xs text-blue-600">
                   {new Date(achievement.unlockedAt!).toLocaleDateString('zh-CN')} 解锁
                 </p>
               </div>
-              <Badge className="bg-purple-500 text-white">
+              <Badge className="bg-blue-500 text-white">
                 新获得
               </Badge>
             </div>

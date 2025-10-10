@@ -70,42 +70,42 @@ export const themes: Theme[] = [
     id: 'default',
     name: 'default',
     displayName: '默认',
-    description: '经典的青紫渐变主题，适合日常使用',
+    description: '清新的淡蓝白色主题，营造宁静专业的氛围',
     category: 'light',
     colors: {
-      background: '210 40% 98%',
-      foreground: '222.2 84% 4.9%',
+      background: '208 100% 97%',  // #F0F8FF 淡蓝白
+      foreground: '207 47% 15%',   // #1E3A5F 深蓝灰
       card: '0 0% 100%',
-      cardForeground: '222.2 84% 4.9%',
+      cardForeground: '207 47% 15%',
       popover: '0 0% 100%',
-      popoverForeground: '222.2 84% 4.9%',
-      primary: '249 95% 63%',
-      primaryForeground: '210 40% 98%',
-      secondary: '210 40% 96%',
-      secondaryForeground: '222.2 47.4% 11.2%',
-      muted: '210 40% 96%',
-      mutedForeground: '215.4 16.3% 46.9%',
-      accent: '279 95% 75%',
-      accentForeground: '222.2 84% 4.9%',
+      popoverForeground: '207 47% 15%',
+      primary: '209 73% 58%',      // #4A90E2 蓝色
+      primaryForeground: '0 0% 100%',
+      secondary: '208 100% 95%',   // #E6F3FF 浅蓝白
+      secondaryForeground: '207 27% 46%',
+      muted: '208 100% 93%',       // #DEEEFF 天空蓝白
+      mutedForeground: '207 12% 61%',
+      accent: '208 80% 65%',       // #5BA0F2 天空蓝
+      accentForeground: '0 0% 100%',
       destructive: '0 84.2% 60.2%',
       destructiveForeground: '210 40% 98%',
       success: '142.1 76.2% 36.3%',
       successForeground: '355.7 100% 97.3%',
       warning: '32.5 94.6% 43.7%',
       warningForeground: '355.7 100% 97.3%',
-      info: '249 95% 63%',
-      infoForeground: '210 40% 98%',
+      info: '209 73% 58%',         // #4A90E2 蓝色
+      infoForeground: '0 0% 100%',
       border: '214.3 31.8% 91.4%',
       input: '214.3 31.8% 91.4%',
-      ring: '249 95% 63%',
-      gradientFrom: '249 95% 63%',
-      gradientTo: '279 95% 75%',
+      ring: '209 73% 58%',          // #4A90E2 蓝色
+      gradientFrom: '209 73% 58%',  // #4A90E2 蓝色
+      gradientTo: '208 80% 65%',    // #5BA0F2 天空蓝
       moods: {
         happy: '45 93% 47%',
         excited: '12 76% 61%',
         peaceful: '142 71% 45%',
-        thoughtful: '249 95% 63%',
-        nostalgic: '279 95% 75%',
+        thoughtful: '209 73% 58%',  // 蓝色
+        nostalgic: '207 47% 60%',   // 深蓝色
         sad: '221 39% 11%',
         angry: '0 84% 60%',
         worried: '25 95% 53%'

@@ -196,7 +196,7 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
       bronze: 'bg-orange-100 text-orange-800 border-orange-300',
       silver: 'bg-gray-100 text-gray-800 border-gray-300',
       gold: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-      platinum: 'bg-purple-100 text-purple-800 border-purple-300'
+      platinum: 'bg-blue-100 text-blue-800 border-blue-300'
     };
 
     // 分组成就
@@ -275,7 +275,7 @@ export const HabitTracker: React.FC<HabitTrackerProps> = ({
                   <span className="w-20 text-sm">{emotion}</span>
                   <div className="flex-1">
                     <div 
-                      className="h-6 bg-gradient-to-r from-blue-400 to-purple-500 rounded"
+                      className="h-6 bg-gradient-to-r from-blue-400 to-blue-500 rounded"
                       style={{ width: `${(count / maxEmotion) * 100}%` }}
                     />
                   </div>

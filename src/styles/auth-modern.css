@@ -616,7 +616,7 @@
 /* ===== 暗色模式支持 ===== */
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
-    --primary-purple: #1A1625;
+    --primary-blue-white: #0F172A;
     --card-white: #2A2438;
     --text-primary: #F0F0F0;
     --input-bg: #1E1A2E;

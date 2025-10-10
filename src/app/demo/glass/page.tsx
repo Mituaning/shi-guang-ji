@@ -25,7 +25,7 @@ export default function GlassDemoPage() {
       header={
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#6B9EFF] to-[#8B7EFF]" />
+            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#5BA0F2] to-[#4A90E2]" />
             <span className="text-lg font-semibold text-gradient-primary">Glass UI Sandbox</span>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -91,7 +91,7 @@ export default function VisualProjectWorkspace() {
         glassStrength="soft"
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" className="gap-2 bg-purple-500/80 text-white hover:bg-purple-500">
+            <Button variant="secondary" className="gap-2 bg-blue-500/80 text-white hover:bg-blue-500">
               <Wand2 className="h-4 w-4" />
               AI 提示
             </Button>

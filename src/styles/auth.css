@@ -80,7 +80,7 @@
 /* 容器样式 */
 .auth-container {
   @apply min-h-screen flex items-center justify-center py-12 px-4;
-  background: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
+  background: linear-gradient(135deg, #E6F3FF 0%, #F0E6F8 50%, #E0E6F8 100%);
   position: relative;
   overflow: hidden;
 }
@@ -106,7 +106,7 @@
 /* 双栏布局 */
 .auth-layout {
   @apply flex min-h-screen;
-  background: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
+  background: linear-gradient(135deg, #E6F3FF 0%, #F0E6F8 50%, #E0E6F8 100%);
 }
 
 .illustration-section {
@@ -132,8 +132,8 @@
 
 .auth-input:focus {
   background: white;
-  border-color: #6B9EFF;
-  box-shadow: 0 0 0 3px rgba(107, 158, 255, 0.1);
+  border-color: #5BA0F2;
+  box-shadow: 0 0 0 3px rgba(91, 160, 242, 0.1);
 }
 
 .auth-input::placeholder {
@@ -149,8 +149,8 @@
 /* 按钮样式 */
 .btn-auth-primary {
   @apply w-full h-12 text-white font-medium rounded-xl;
-  background: linear-gradient(90deg, #6B9EFF 0%, #8B7EFF 100%);
-  box-shadow: 0 8px 24px rgba(107, 158, 255, 0.25);
+  background: linear-gradient(90deg, #5BA0F2 0%, #4A90E2 100%);
+  box-shadow: 0 8px 24px rgba(91, 160, 242, 0.25);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -169,7 +169,7 @@
 
 .btn-auth-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(107, 158, 255, 0.35);
+  box-shadow: 0 12px 28px rgba(91, 160, 242, 0.35);
 }
 
 .btn-auth-primary:hover::before {
@@ -195,7 +195,7 @@
 }
 
 .btn-social:hover {
-  border-color: #6B9EFF;
+  border-color: #5BA0F2;
   background: #F8F9FA;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -292,7 +292,7 @@
   right: -10%;
   width: 400px;
   height: 400px;
-  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
+  background: linear-gradient(135deg, #5BA0F2, #4A90E2);
 }
 
 .bg-ball-2 {
@@ -300,7 +300,7 @@
   left: -10%;
   width: 350px;
   height: 350px;
-  background: linear-gradient(135deg, #8B7EFF, #6B9EFF);
+  background: linear-gradient(135deg, #4A90E2, #5BA0F2);
   animation-delay: 3s;
 }
 
@@ -387,14 +387,14 @@
 }
 
 .remember-checkbox input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
-  border-color: #6B9EFF;
+  background: linear-gradient(135deg, #5BA0F2, #4A90E2);
+  border-color: #5BA0F2;
 }
 
 /* 链接样式 */
 .auth-link {
   @apply text-sm;
-  color: #6B9EFF;
+  color: #5BA0F2;
   transition: all 0.2s ease;
 }
 
@@ -405,7 +405,7 @@
 
 /* 标题渐变 */
 .title-gradient {
-  background: linear-gradient(135deg, #6B9EFF, #8B7EFF);
+  background: linear-gradient(135deg, #5BA0F2, #4A90E2);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -455,17 +455,17 @@
 .btn-send-code {
   @apply px-4 py-2 rounded-lg text-sm font-medium;
   min-width: 120px;
-  border: 1px solid #6B9EFF;
+  border: 1px solid #5BA0F2;
   background: white;
-  color: #6B9EFF;
+  color: #5BA0F2;
   transition: all 0.3s ease;
 }
 
 .btn-send-code:hover:not(:disabled) {
-  background: #6B9EFF;
+  background: #5BA0F2;
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(107, 158, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(91, 160, 242, 0.25);
 }
 
 .btn-send-code:disabled {

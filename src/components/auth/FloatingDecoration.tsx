@@ -32,9 +32,9 @@ export const FloatingDecoration: React.FC<FloatingDecorationProps> = ({
     <div
       className={`absolute floating-element ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       style={{
-        background: 'linear-gradient(135deg, #6B9EFF 0%, #8B7EFF 100%)',
+        background: 'linear-gradient(135deg, #5BA0F2 0%, #4A90E2 100%)',
         animationDelay: `${delay}s`,
-        boxShadow: '0 4px 15px rgba(107, 158, 255, 0.3)'
+        boxShadow: '0 4px 15px rgba(91, 160, 242, 0.3)'
       }}
     >
       {variant === 'star' && (

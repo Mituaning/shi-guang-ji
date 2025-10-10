@@ -22,7 +22,7 @@ const difficultyColor: Record<string, string> = {
 
 const disciplineTone: Record<CreativeDiscipline, string> = {
   music: 'border-primary/40',
-  visual: 'border-purple-400/40',
+  visual: 'border-blue-400/40',
   literature: 'border-rose-400/40',
 }
 

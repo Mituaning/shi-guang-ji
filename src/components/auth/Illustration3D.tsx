@@ -44,15 +44,15 @@ const LoginIllustration = () => (
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* 背景装饰 */}
-        <circle cx="200" cy="100" r="60" fill="#E6E0F8" opacity="0.5" className="animate-pulse" />
+        <circle cx="200" cy="100" r="60" fill="#E6F3FF" opacity="0.5" className="animate-pulse" />
         <circle cx="100" cy="200" r="40" fill="#F0E6F8" opacity="0.4" className="animate-pulse" />
         <circle cx="300" cy="250" r="50" fill="#E0E6F8" opacity="0.3" className="animate-pulse" />
 
         {/* 3D风格的人物轮廓 */}
         <g transform="translate(150, 150)">
           {/* 身体 */}
-          <ellipse cx="50" cy="80" rx="60" ry="80" fill="#6B9EFF" opacity="0.9" />
-          <ellipse cx="50" cy="80" rx="55" ry="75" fill="#8B7EFF" opacity="0.7" />
+          <ellipse cx="50" cy="80" rx="60" ry="80" fill="#5BA0F2" opacity="0.9" />
+          <ellipse cx="50" cy="80" rx="55" ry="75" fill="#4A90E2" opacity="0.7" />
 
           {/* 头部 */}
           <circle cx="50" cy="0" r="35" fill="#FFD4A3" />
@@ -83,7 +83,7 @@ const LoginIllustration = () => (
 
         <g className="animate-float-reverse">
           <path d="M 80 320 l 3 10 l 10 0 l -8 6 l 3 10 l -8 -6 l -8 6 l 3 -10 l -8 -6 l 10 0 z"
-                fill="#6B9EFF" opacity="0.7" />
+                fill="#5BA0F2" opacity="0.7" />
         </g>
       </svg>
     </div>
@@ -100,15 +100,15 @@ const RegisterIllustration = () => (
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* 背景装饰 */}
-        <rect x="50" y="50" width="80" height="80" rx="20" fill="#E6E0F8" opacity="0.3" transform="rotate(45 90 90)" className="animate-pulse" />
+        <rect x="50" y="50" width="80" height="80" rx="20" fill="#E6F3FF" opacity="0.3" transform="rotate(45 90 90)" className="animate-pulse" />
         <rect x="270" y="70" width="60" height="60" rx="15" fill="#F0E6F8" opacity="0.4" transform="rotate(30 300 100)" className="animate-pulse" />
         <rect x="100" y="280" width="70" height="70" rx="18" fill="#E0E6F8" opacity="0.35" transform="rotate(60 135 315)" className="animate-pulse" />
 
         {/* 两个3D风格的人物 */}
         <g transform="translate(120, 150)">
           {/* 第一个人物 */}
-          <ellipse cx="30" cy="70" rx="45" ry="60" fill="#6B9EFF" opacity="0.9" />
-          <ellipse cx="30" cy="70" rx="40" ry="55" fill="#8B7EFF" opacity="0.7" />
+          <ellipse cx="30" cy="70" rx="45" ry="60" fill="#5BA0F2" opacity="0.9" />
+          <ellipse cx="30" cy="70" rx="40" ry="55" fill="#4A90E2" opacity="0.7" />
           <circle cx="30" cy="10" r="28" fill="#FFD4A3" />
           <circle cx="30" cy="10" r="25" fill="#FFE8D1" />
           <circle cx="23" cy="5" r="2.5" fill="#333" />
@@ -158,13 +158,13 @@ const ForgotPasswordIllustration = () => (
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* 背景装饰 */}
-        <circle cx="200" cy="100" r="50" fill="#E6E0F8" opacity="0.4" className="animate-pulse" />
+        <circle cx="200" cy="100" r="50" fill="#E6F3FF" opacity="0.4" className="animate-pulse" />
 
         {/* 3D风格的人物思考姿势 */}
         <g transform="translate(150, 150)">
           {/* 身体 */}
-          <ellipse cx="50" cy="80" rx="55" ry="75" fill="#6B9EFF" opacity="0.9" />
-          <ellipse cx="50" cy="80" rx="50" ry="70" fill="#8B7EFF" opacity="0.7" />
+          <ellipse cx="50" cy="80" rx="55" ry="75" fill="#5BA0F2" opacity="0.9" />
+          <ellipse cx="50" cy="80" rx="50" ry="70" fill="#4A90E2" opacity="0.7" />
 
           {/* 头部 */}
           <circle cx="50" cy="0" r="33" fill="#FFD4A3" />

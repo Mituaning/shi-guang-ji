@@ -77,7 +77,7 @@ export const DashboardInsights = memo<DashboardInsightsProps>(({ data }) => {
         title: '时间偏好',
         description: `你最喜欢在${preferredTime.time}写日记，这是你的黄金时间`,
         icon: Clock,
-        color: 'text-purple-500',
+        color: 'text-blue-500',
         priority: 3
       });
     }

@@ -774,7 +774,7 @@ function BackupPanel({
             
             <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
               <div className="flex items-center space-x-3">
-                <Package className="h-5 w-5 text-purple-500" />
+                <Package className="h-5 w-5 text-blue-500" />
                 <span className="font-medium">媒体文件信息</span>
               </div>
               <Badge variant="secondary">{mediaFiles.length} 条</Badge>

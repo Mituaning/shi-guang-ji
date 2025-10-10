@@ -92,7 +92,7 @@ export default function DiaryPage() {
       { label: '总日记数', value: total.toString(), accent: 'text-gradient-primary' },
       { label: '本月日记', value: thisMonth.toString(), accent: 'text-emerald-500' },
       { label: '平均字数', value: averageWords.toString(), accent: 'text-blue-500' },
-      { label: '坚持天数', value: writingSpanDays.toString(), accent: 'text-purple-500' },
+      { label: '坚持天数', value: writingSpanDays.toString(), accent: 'text-blue-500' },
     ]
   }, [diaries])
 

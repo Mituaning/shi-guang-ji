@@ -51,7 +51,7 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
               />
 
               {/* 电脑 */}
-              <rect x="180" y="320" width="140" height="80" rx="10" fill="#E6E0F8" />
+              <rect x="180" y="320" width="140" height="80" rx="10" fill="#E6F3FF" />
               <rect x="190" y="330" width="120" height="60" rx="5" fill="#FFF" />
 
               {/* 键盘 */}

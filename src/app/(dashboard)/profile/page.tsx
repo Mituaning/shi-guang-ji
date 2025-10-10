@@ -198,7 +198,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="glass-surface flex items-center gap-3 p-5">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg" />
+                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-pink-500 text-white shadow-lg" />
                 <div>
                   <p className="text-sm font-medium text-gradient-primary">注册时间</p>
                   <p className="text-xs text-muted-foreground">

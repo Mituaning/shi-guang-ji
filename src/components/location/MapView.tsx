@@ -313,7 +313,7 @@ export const MapView: React.FC<MapViewProps> = ({
             icon={Home}
             label="到访城市"
             value={stats.totalCities}
-            color="text-purple-500"
+            color="text-blue-500"
           />
           <StatCard
             icon={Route}

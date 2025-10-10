@@ -237,14 +237,14 @@ export const TAG_COLORS = [
   '#10b981', // emerald
   '#f59e0b', // amber
   '#ef4444', // red
-  '#8b5cf6', // violet
+  '#5BA0F2', // blue
   '#06b6d4', // cyan
   '#84cc16', // lime
   '#f97316', // orange
   '#ec4899', // pink
   '#6b7280', // gray
   '#14b8a6', // teal
-  '#a855f7', // purple
+  '#4A90E2', // blue
 ]
 
 // 工具函数

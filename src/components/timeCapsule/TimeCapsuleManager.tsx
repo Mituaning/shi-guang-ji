@@ -66,7 +66,7 @@ const TYPE_META: Record<TimeCapsuleData['type'], { label: string; badge: string;
   },
   custom: {
     label: '自定义',
-    badge: 'bg-purple-500/80 text-white',
+    badge: 'bg-blue-500/80 text-white',
     icon: Gift,
   },
 }

@@ -339,7 +339,7 @@ function SearchResultItem({ result, onClick }: SearchResultItemProps) {
       case 'checkin':
         return <Calendar className="h-4 w-4 text-blue-600" />
       case 'media':
-        return <Camera className="h-4 w-4 text-purple-600" />
+        return <Camera className="h-4 w-4 text-blue-600" />
       default:
         return <FileText className="h-4 w-4" />
     }

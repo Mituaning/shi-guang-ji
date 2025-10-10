@@ -210,7 +210,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
       {/* 录音可视化 */}
       {isRecording && (
         <motion.div
-          className="h-16 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-lg flex items-center justify-center"
+          className="h-16 bg-gradient-to-r from-blue-500/20 to-blue-500/20 rounded-lg flex items-center justify-center"
           animate={{
             opacity: isPaused ? 0.5 : [1, 0.5, 1],
           }}
@@ -224,7 +224,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
             {[...Array(20)].map((_, i) => (
               <motion.div
                 key={i}
-                className="w-1 bg-gradient-to-t from-blue-500 to-purple-500 rounded-full"
+                className="w-1 bg-gradient-to-t from-blue-500 to-blue-500 rounded-full"
                 animate={{
                   height: isPaused ? 8 : [8, 32, 8],
                 }}

@@ -267,7 +267,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
                   <span>+8%</span>
                 </div>
               </div>
-              <Activity className="w-8 h-8 text-purple-500" />
+              <Activity className="w-8 h-8 text-blue-500" />
             </div>
           </CardContent>
         </Card>
@@ -304,7 +304,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
 
       {/* AI 洞察 */}
       {insights.length > 0 && (
-        <Card className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-950/20 dark:to-blue-950/20">
+        <Card className="bg-gradient-to-r from-blue-50 to-blue-50 dark:from-blue-950/20 dark:to-blue-950/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Brain className="w-5 h-5" />
@@ -321,7 +321,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
                   transition={{ delay: index * 0.1 }}
                   className="flex items-start gap-2"
                 >
-                  <Sparkles className="w-4 h-4 text-purple-500 mt-0.5" />
+                  <Sparkles className="w-4 h-4 text-blue-500 mt-0.5" />
                   <p className="text-sm">{insight}</p>
                 </motion.div>
               ))}
@@ -435,7 +435,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId, dateRange }) => {
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-purple-500" />
+                  <Activity className="w-5 h-5 text-blue-500" />
                   <span>视频</span>
                 </div>
                 <div className="flex items-center gap-2">
