@@ -479,4 +479,4 @@ export const useMediaStore = create<MediaStore>((set, get) => ({
     const { searchQuery, selectedType } = get()
     get().getMediaFiles(page, searchQuery, selectedType)
   },
-})
+}))
