@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Settings, Download, RefreshCw, Gauge, Wifi, HardDrive, Info, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
@@ -17,9 +17,9 @@ export default function PWAManagementPage() {
   const [showInstallGuide, setShowInstallGuide] = useState(false)
   const [isInstalled, setIsInstalled] = useState(false)
 
-  useState(() => {
+  useEffect(() => {
     setIsInstalled(isPWAInstalled())
-  })
+  }, [])
 
   const features = [
     {
@@ -96,6 +96,7 @@ export default function PWAManagementPage() {
   ]
 
   const scrollToSection = (id: string) => {
+    if (typeof document === 'undefined') return
     const element = document.getElementById(id)
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' })

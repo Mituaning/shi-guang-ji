@@ -43,10 +43,16 @@ export class TimeCapsuleService {
   private readonly REMINDER_STORAGE_KEY = 'time_capsule_reminders';
   private checkInterval: NodeJS.Timeout | null = null;
 
-  constructor() {
-    // 启动定时检查
-    this.startPeriodicCheck();
+  private canUseBrowser(): boolean {
+    return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
   }
+
+  constructor() {
+    if (this.canUseBrowser()) {
+      this.startPeriodicCheck()
+    }
+  }
+
 
   // 创建时间胶囊
   async createCapsule(data: CreateTimeCapsuleInput): Promise<TimeCapsuleData> {
@@ -88,6 +94,10 @@ export class TimeCapsuleService {
 
   // 获取所有时间胶囊
   async getAllCapsules(userId: string): Promise<TimeCapsuleData[]> {
+    if (!this.canUseBrowser()) {
+      return []
+    }
+
     const stored = localStorage.getItem(`${this.STORAGE_KEY}_${userId}`);
     if (stored) {
       const capsules: StoredTimeCapsule[] = JSON.parse(stored);
@@ -217,14 +227,18 @@ export class TimeCapsuleService {
 
   // 设置提醒
   private scheduleReminders(capsule: TimeCapsuleData) {
-    // 这里可以集成真实的通知服务
-    // 现在使用本地存储记录提醒状态
+    if (!this.canUseBrowser()) {
+      return
+    }
+
+    // ������Լ�����ʵ��֪ͨ����
+    // ����ʹ�ñ��ش洢��¼����״̬
     const reminders = this.getReminders();
-    
+
     capsule.notificationSettings.reminderDays.forEach(days => {
       const reminderDate = new Date(capsule.openDate);
       reminderDate.setDate(reminderDate.getDate() - days);
-      
+
       if (reminderDate > new Date()) {
         reminders.push({
           capsuleId: capsule.id,
@@ -240,12 +254,20 @@ export class TimeCapsuleService {
 
   // 获取所有提醒
   private getReminders(): TimeCapsuleReminder[] {
+    if (!this.canUseBrowser()) {
+      return []
+    }
+
     const stored = localStorage.getItem(this.REMINDER_STORAGE_KEY);
     return stored ? (JSON.parse(stored) as TimeCapsuleReminder[]) : [];
   }
 
   // 检查并发送提醒
   private async checkAndSendReminders() {
+    if (!this.canUseBrowser()) {
+      return
+    }
+
     const reminders = this.getReminders();
     const now = new Date();
     let updated = false;
@@ -266,16 +288,20 @@ export class TimeCapsuleService {
 
   // 定期检查
   private startPeriodicCheck() {
-    // 清理现有定时器
+    if (!this.canUseBrowser()) {
+      return
+    }
+
+    // �������现��定ʱ��
     this.stopPeriodicCheck();
 
-    // 每小时检查一次
+    // ÿСʱ���һ��
     this.checkInterval = setInterval(() => {
       this.checkAndSendReminders();
       this.checkOpenableCapsules();
     }, 60 * 60 * 1000);
 
-    // 立即执行一次
+    // ����ִ��һ��
     this.checkAndSendReminders();
     this.checkOpenableCapsules();
   }
@@ -350,6 +376,10 @@ export class TimeCapsuleService {
 
   // 保存胶囊数据
   private saveCapsules(userId: string, capsules: TimeCapsuleData[]): void {
+    if (!this.canUseBrowser()) {
+      return
+    }
+
     const serialized: StoredTimeCapsule[] = capsules.map(capsule => ({
       ...capsule,
       openDate: capsule.openDate.toISOString(),
