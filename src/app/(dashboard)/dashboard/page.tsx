@@ -20,7 +20,7 @@ import { useMediaStore } from '@/stores/mediaStore'
 const STAT_GRADIENTS = [
   'from-blue-500 to-cyan-500',
   'from-green-500 to-emerald-500',
-  'from-purple-500 to-pink-500',
+  'from-blue-500 to-sky-500',
   'from-orange-500 to-red-500',
 ] as const
 
@@ -148,7 +148,7 @@ export default function DashboardPage() {
           type: 'photo',
           date: new Date(photo.created_at),
           description: '上传了新照片',
-          color: 'bg-purple-500',
+          color: 'bg-sky-500',
         })
       })
 
@@ -193,7 +193,7 @@ export default function DashboardPage() {
       id: 'diary',
       title: '写一篇日记',
       description: '分享你的故事与灵感 ✍️',
-      gradient: 'from-purple-500 to-pink-500',
+      gradient: 'from-blue-500 to-sky-500',
       onClick: handleGoToDiary,
       buttonText: '新建日记',
     },

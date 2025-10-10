@@ -3,36 +3,38 @@
    =========================== */
 
 :root {
-  /* ===== 主色调 ===== */
-  --primary-purple: #E6E0F8;        /* 主背景淡紫色 */
-  --primary-purple-dark: #D4CCE8;   /* 深紫色变体 */
-  --primary-purple-light: #F0E6F8;  /* 浅紫色变体 */
+  /* ===== 主色调 - 淡蓝白色系 ===== */
+  --primary-blue-white: #F0F8FF;      /* 主背景淡蓝白色 (Alice Blue) */
+  --primary-blue-light: #E6F3FF;      /* 浅蓝白色 */
+  --primary-sky: #DEEEFF;              /* 天空蓝白 */
+  --primary-cloud: #F5FAFE;           /* 云白色 */
 
   --card-white: #FFFFFF;             /* 卡片背景白色 */
-  --card-white-90: rgba(255, 255, 255, 0.9);
+  --card-white-90: rgba(255, 255, 255, 0.95);
   --card-glass: rgba(255, 255, 255, 0.1);
 
-  --text-primary: #2C2C2C;          /* 主文字颜色 */
-  --text-secondary: #8B8B8B;        /* 辅助文字颜色 */
-  --text-muted: #B8B8B8;            /* 弱化文字颜色 */
+  --text-primary: #1E3A5F;          /* 主文字颜色 - 深蓝灰 */
+  --text-secondary: #4A6785;        /* 辅助文字颜色 - 中蓝灰 */
+  --text-muted: #8B9AAD;            /* 弱化文字颜色 - 浅蓝灰 */
   --text-white: #FFFFFF;
 
-  --accent-blue: #6B9EFF;           /* 强调色蓝色 */
-  --accent-blue-dark: #5A8EEF;      /* 深蓝色变体 */
-  --accent-purple: #8B7EFF;         /* 强调色紫色 */
+  --accent-blue: #4A90E2;           /* 强调色蓝色 */
+  --accent-blue-dark: #3B82C4;      /* 深蓝色变体 */
+  --accent-sky: #5BA0F2;            /* 天空蓝 */
 
-  --input-bg: #F8F9FA;              /* 输入框背景 */
-  --input-bg-hover: #F5F6F7;
+  --input-bg: #FFFFFF;              /* 输入框背景 */
+  --input-bg-hover: #F5FAFE;
   --input-bg-focus: #FFFFFF;
 
-  --border-light: #E8E8E8;          /* 边框颜色 */
-  --border-focus: #6B9EFF;          /* 焦点边框 */
+  --border-light: #E1ECF4;          /* 边框颜色 - 淡蓝灰 */
+  --border-focus: #4A90E2;          /* 焦点边框 */
 
   /* ===== 渐变配色 ===== */
-  --bg-gradient: linear-gradient(135deg, #E6E0F8 0%, #F0E6F8 50%, #E0E6F8 100%);
-  --bg-gradient-reverse: linear-gradient(135deg, #E0E6F8 0%, #F0E6F8 50%, #E6E0F8 100%);
-  --button-gradient: linear-gradient(90deg, #6B9EFF 0%, #8B7EFF 100%);
-  --button-gradient-hover: linear-gradient(90deg, #5A8EEF 0%, #7A6EEF 100%);
+  --bg-gradient: linear-gradient(135deg, #F0F8FF 0%, #E6F3FF 50%, #DEEEFF 100%);
+  --bg-gradient-reverse: linear-gradient(135deg, #DEEEFF 0%, #E6F3FF 50%, #F0F8FF 100%);
+  --bg-gradient-soft: linear-gradient(180deg, #FFFFFF 0%, #F0F8FF 50%, #E6F3FF 100%);
+  --button-gradient: linear-gradient(90deg, #4A90E2 0%, #5BA0F2 100%);
+  --button-gradient-hover: linear-gradient(90deg, #3B82C4 0%, #4A90E2 100%);
 
   /* ===== 状态颜色 ===== */
   --success-color: #51CF66;
@@ -70,16 +72,16 @@
   --card-padding-mobile: 24px 20px;
 
   /* ===== 阴影系统 ===== */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 25px 70px rgba(0, 0, 0, 0.12);
+  --shadow-xs: 0 1px 2px rgba(30, 58, 95, 0.05);
+  --shadow-sm: 0 4px 6px rgba(30, 58, 95, 0.05);
+  --shadow-md: 0 8px 24px rgba(30, 58, 95, 0.08);
+  --shadow-lg: 0 20px 60px rgba(30, 58, 95, 0.08);
+  --shadow-xl: 0 25px 70px rgba(30, 58, 95, 0.12);
 
   /* 彩色阴影 */
-  --shadow-blue: 0 8px 24px rgba(107, 158, 255, 0.25);
-  --shadow-blue-hover: 0 12px 28px rgba(107, 158, 255, 0.35);
-  --shadow-focus: 0 0 0 3px rgba(107, 158, 255, 0.1);
+  --shadow-blue: 0 8px 24px rgba(74, 144, 226, 0.25);
+  --shadow-blue-hover: 0 12px 28px rgba(74, 144, 226, 0.35);
+  --shadow-focus: 0 0 0 3px rgba(74, 144, 226, 0.1);
 
   /* ===== 动画时长 ===== */
   --duration-fast: 150ms;
@@ -131,13 +133,15 @@
 
 /* ===== 暗色主题变量 (预留) ===== */
 [data-theme="dark"] {
-  --primary-purple: #1A1625;
-  --card-white: #2A2438;
-  --text-primary: #F0F0F0;
-  --text-secondary: #A0A0A0;
-  --accent-blue: #7EAAFF;
-  --input-bg: #1E1A2E;
-  --border-light: #3A3548;
+  --primary-blue-white: #0F172A;
+  --primary-blue-light: #1E293B;
+  --primary-sky: #334155;
+  --card-white: #1E293B;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --accent-blue: #60A5FA;
+  --input-bg: #1E293B;
+  --border-light: #334155;
 }
 
 /* ===== 响应式断点 ===== */

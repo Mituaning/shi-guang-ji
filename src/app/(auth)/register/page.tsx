@@ -38,10 +38,10 @@ function AuthLoading({ title, description }: { title: string; description?: stri
     <div className="auth-modern-container">
       <div className="auth-modern-card" style={{ maxWidth: '400px' }}>
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-[#6B9EFF]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#4A90E2]" />
           <div className="space-y-2 text-center">
-            <p className="text-base font-medium text-[#2C2C2C]">{title}</p>
-            {description && <p className="text-sm text-[#8B8B8B]">{description}</p>}
+            <p className="text-base font-medium text-[#1E3A5F]">{title}</p>
+            {description && <p className="text-sm text-[#4A6785]">{description}</p>}
           </div>
         </div>
       </div>
@@ -151,18 +151,18 @@ export default function RegisterPage() {
 
           {/* 左侧说明文字 */}
           <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
-            <h3 className="text-2xl font-bold mb-4 text-[#2C2C2C]">加入拾光集</h3>
-            <div className="space-y-3 text-sm text-[#8B8B8B]">
+            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">加入拾光集</h3>
+            <div className="space-y-3 text-sm text-[#4A6785]">
               <div className="flex items-center gap-2 justify-center">
-                <Gift className="w-4 h-4 text-[#6B9EFF]" />
+                <Gift className="w-4 h-4 text-[#4A90E2]" />
                 <span>新用户专享30天会员体验</span>
               </div>
               <div className="flex items-center gap-2 justify-center">
-                <Heart className="w-4 h-4 text-[#6B9EFF]" />
+                <Heart className="w-4 h-4 text-[#4A90E2]" />
                 <span>AI陪伴，记录成长点滴</span>
               </div>
               <div className="flex items-center gap-2 justify-center">
-                <CheckCircle className="w-4 h-4 text-[#6B9EFF]" />
+                <CheckCircle className="w-4 h-4 text-[#4A90E2]" />
                 <span>端到端加密，保护隐私</span>
               </div>
             </div>
@@ -190,7 +190,7 @@ export default function RegisterPage() {
                 {form.formState.errors.username && (
                   <p className="input-modern-error">{form.formState.errors.username.message}</p>
                 )}
-                <p className="text-xs text-[#8B8B8B] mt-1">6-20个字符，支持字母、数字、下划线</p>
+                <p className="text-xs text-[#8B9AAD] mt-1">6-20个字符，支持字母、数字、下划线</p>
               </div>
 
               {/* 邮箱输入 */}
@@ -223,7 +223,7 @@ export default function RegisterPage() {
                   <Lock className="input-modern-icon w-5 h-5" />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B9AAD] hover:text-[#4A90E2] transition-colors"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -248,7 +248,7 @@ export default function RegisterPage() {
                   <Lock className="input-modern-icon w-5 h-5" />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B9AAD] hover:text-[#4A90E2] transition-colors"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

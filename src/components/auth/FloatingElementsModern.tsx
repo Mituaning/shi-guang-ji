@@ -20,7 +20,7 @@ export const FloatingElementsModern: React.FC = () => {
     // 生成随机浮动元素
     const generateElements = (): FloatingElement[] => {
       const types: FloatingElement['type'][] = ['star', 'circle', 'triangle', 'cube', 'plus']
-      const colors = ['#6B9EFF', '#8B7EFF', '#FFB366', '#51CF66', '#FF6B6B']
+      const colors = ['#4A90E2', '#5BA0F2', '#87CEEB', '#51CF66', '#FFB366']
 
       return Array.from({ length: 8 }, (_, i) => ({
         id: `element-${i}`,

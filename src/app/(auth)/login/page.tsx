@@ -27,10 +27,10 @@ function AuthLoading({ title, description }: { title: string; description?: stri
     <div className="auth-modern-container">
       <div className="auth-modern-card" style={{ maxWidth: '400px' }}>
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-[#6B9EFF]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#4A90E2]" />
           <div className="space-y-2 text-center">
-            <p className="text-base font-medium text-[#2C2C2C]">{title}</p>
-            {description && <p className="text-sm text-[#8B8B8B]">{description}</p>}
+            <p className="text-base font-medium text-[#1E3A5F]">{title}</p>
+            {description && <p className="text-sm text-[#4A6785]">{description}</p>}
           </div>
         </div>
       </div>
@@ -100,18 +100,18 @@ function LoginInner() {
 
           {/* 左侧说明文字 */}
           <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
-            <h3 className="text-2xl font-bold mb-4 text-[#2C2C2C]">欢迎回到拾光集</h3>
-            <div className="space-y-3 text-sm text-[#8B8B8B]">
+            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">欢迎回到拾光集</h3>
+            <div className="space-y-3 text-sm text-[#4A6785]">
               <div className="flex items-center gap-2 justify-center">
-                <Sparkles className="w-4 h-4 text-[#6B9EFF]" />
+                <Sparkles className="w-4 h-4 text-[#4A90E2]" />
                 <span>智能日记，记录美好时光</span>
               </div>
               <div className="flex items-center gap-2 justify-center">
-                <Shield className="w-4 h-4 text-[#6B9EFF]" />
+                <Shield className="w-4 h-4 text-[#4A90E2]" />
                 <span>数据安全，隐私保护</span>
               </div>
               <div className="flex items-center gap-2 justify-center">
-                <MessageCircle className="w-4 h-4 text-[#6B9EFF]" />
+                <MessageCircle className="w-4 h-4 text-[#4A90E2]" />
                 <span>AI助手，陪伴成长</span>
               </div>
             </div>
@@ -155,7 +155,7 @@ function LoginInner() {
                   <Lock className="input-modern-icon w-5 h-5" />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#6B9EFF] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B9AAD] hover:text-[#4A90E2] transition-colors"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

@@ -460,7 +460,7 @@
   right: -10%;
   width: 400px;
   height: 400px;
-  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-sky));
 }
 
 .bg-modern-orb-2 {
@@ -468,7 +468,7 @@
   left: -10%;
   width: 350px;
   height: 350px;
-  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  background: linear-gradient(135deg, var(--accent-sky), var(--accent-blue));
   animation-delay: 3s;
 }
 

@@ -4,27 +4,27 @@
 
 @layer base {
   :root {
-    /* 默认主题 - 青紫渐变色系 */
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
+    /* 默认主题 - 淡蓝白色系 */
+    --background: 208 100% 97%;  /* #F0F8FF 淡蓝白 */
+    --foreground: 207 47% 15%;   /* #1E3A5F 深蓝灰 */
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 207 47% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 207 47% 15%;
 
-    --primary: 249 95% 63%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 209 73% 58%;      /* #4A90E2 蓝色 */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 208 100% 95%;   /* #E6F3FF 浅蓝白 */
+    --secondary-foreground: 207 27% 46%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 208 100% 93%;       /* #DEEEFF 天空蓝白 */
+    --muted-foreground: 207 12% 61%;
 
-    --accent: 279 95% 75%;
-    --accent-foreground: 222.2 84% 4.9%;
+    --accent: 208 80% 65%;       /* #5BA0F2 天空蓝 */
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
@@ -43,8 +43,8 @@
     --ring: 249 95% 63%;
 
     /* 渐变色变量 */
-    --gradient-from: 249 95% 63%;
-    --gradient-to: 279 95% 75%;
+    --gradient-from: 209 73% 58%;    /* #4A90E2 蓝色 */
+    --gradient-to: 208 80% 65%;      /* #5BA0F2 天空蓝 */
 
     /* 玻璃材质变量 */
     --glass-bg-rgb: 255 255 255;
@@ -56,32 +56,32 @@
     --glass-blur: 18px;
     --glass-shadow: 0 20px 60px rgba(22, 36, 71, 0.18);
     --glass-shadow-hover: 0 25px 70px rgba(22, 36, 71, 0.24);
-    --glass-glow-primary: 107 158 255;
-    --glass-glow-accent: 139 126 255;
+    --glass-glow-primary: 74 144 226;    /* #4A90E2 蓝色 */
+    --glass-glow-accent: 91 160 242;     /* #5BA0F2 天空蓝 */
     --glass-glow-primary-alpha: 0.45;
     --glass-glow-accent-alpha: 0.45;
 
     /* 背景装饰变量 */
-    --orb-primary: 107 158 255 / 0.18;
-    --orb-secondary: 139 126 255 / 0.15;
-    --orb-tertiary: 104 211 255 / 0.12;
+    --orb-primary: 74 144 226 / 0.18;    /* 蓝色装饰球 */
+    --orb-secondary: 91 160 242 / 0.15;  /* 天空蓝装饰球 */
+    --orb-tertiary: 135 206 250 / 0.12;  /* 淡天空蓝装饰球 */
 
     /* 心情颜色变量 */
     --mood-happy: 45 93% 47%;
     --mood-excited: 12 76% 61%;
     --mood-peaceful: 142 71% 45%;
     --mood-thoughtful: 221 83% 53%;
-    --mood-nostalgic: 280 100% 70%;
+    --mood-nostalgic: 207 47% 60%;       /* 深蓝色怀旧感 */
     --mood-sad: 221 39% 11%;
     --mood-angry: 0 84% 60%;
     --mood-worried: 25 95% 53%;
 
     /* 图表色彩 */
-    --chart-1: 221 83% 53%;
-    --chart-2: 262 83% 58%;
+    --chart-1: 209 73% 58%;       /* 蓝色 */
+    --chart-2: 208 80% 65%;       /* 天空蓝 */
     --chart-3: 142 71% 45%;
     --chart-4: 25 95% 53%;
-    --chart-5: 280 100% 70%;
+    --chart-5: 207 47% 60%;       /* 深蓝色 */
 
     /* 字体变量 */
     --font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
@@ -105,7 +105,7 @@
 
   /* 主题切换动画和自定义样式 */
 @layer components {
-  /* 应用级背景（淡青 -> 青紫 -> 紫） */
+  /* 应用级背景（淡蓝白 -> 天空蓝 -> 蓝） */
   .app-gradient-bg {
     background: linear-gradient(135deg,
       hsl(210 40% 98%) 0%,

@@ -26,7 +26,7 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
             {/* 主角人物 - 坐在电脑前 */}
             <g className="main-character">
               {/* 身体 */}
-              <ellipse cx="250" cy="280" rx="60" ry="80" fill="#6B9EFF" opacity="0.9" />
+              <ellipse cx="250" cy="280" rx="60" ry="80" fill="#4A90E2" opacity="0.9" />
 
               {/* 头部 */}
               <circle cx="250" cy="180" r="45" fill="#FFD4A3" />
@@ -55,7 +55,7 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
               <rect x="190" y="330" width="120" height="60" rx="5" fill="#FFF" />
 
               {/* 键盘 */}
-              <rect x="170" y="400" width="160" height="30" rx="5" fill="#8B7EFF" />
+              <rect x="170" y="400" width="160" height="30" rx="5" fill="#5BA0F2" />
             </g>
 
             {/* 浮动元素 */}
@@ -109,7 +109,7 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
             {/* 主角人物 - 举手欢迎 */}
             <g className="main-character">
               {/* 身体 */}
-              <ellipse cx="250" cy="300" rx="65" ry="85" fill="#8B7EFF" opacity="0.9" />
+              <ellipse cx="250" cy="300" rx="65" ry="85" fill="#5BA0F2" opacity="0.9" />
 
               {/* 左臂 - 举起 */}
               <path
@@ -217,7 +217,7 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
             {/* 主角人物 - 思考姿势 */}
             <g className="main-character">
               {/* 身体 */}
-              <ellipse cx="250" cy="300" rx="60" ry="80" fill="#6B9EFF" opacity="0.9" />
+              <ellipse cx="250" cy="300" rx="60" ry="80" fill="#4A90E2" opacity="0.9" />
 
               {/* 手臂 - 托腮思考 */}
               <path
@@ -253,10 +253,10 @@ export const Illustration3DModern: React.FC<Illustration3DModernProps> = ({
               <text x="320" y="150" fontSize="60" fill="#FFB366" fontWeight="bold">?</text>
 
               {/* 锁 */}
-              <rect x="220" y="350" width="60" height="50" rx="5" fill="#8B7EFF" />
+              <rect x="220" y="350" width="60" height="50" rx="5" fill="#5BA0F2" />
               <path
                 d="M 235 350 L 235 330 Q 250 315, 265 330 L 265 350"
-                stroke="#6B9EFF"
+                stroke="#4A90E2"
                 strokeWidth="5"
                 fill="none"
                 strokeLinecap="round"
