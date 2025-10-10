@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     startupImage: [
       {
         media: "(device-width: 768px) and (device-height: 1024px)",
-        url: "/icons/icon-512x512.png",
+        url: "/icon-512.png",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     description: "记录生活中的美好瞬间，珍藏个人时光",
     images: [
       {
-        url: "/icons/icon-512x512.png",
+        url: "/icon-512.png",
         width: 512,
         height: 512,
         alt: "拾光集应用图标",
@@ -53,17 +53,18 @@ export const metadata: Metadata = {
     title: "拾光集 - 个人生活记录",
     description: "记录生活中的美好瞬间，珍藏个人时光",
     images: {
-      url: "/icons/icon-512x512.png",
+      url: "/icon-512.png",
       alt: "拾光集应用图标",
     },
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
 };
@@ -74,7 +75,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#6d49ff",
+  themeColor: "#4A90E2",
 };
 
 export default function RootLayout({
