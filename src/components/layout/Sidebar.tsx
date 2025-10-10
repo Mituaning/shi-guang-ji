@@ -17,6 +17,7 @@ import {
   User,
   Heart,
   Sparkles,
+  RefreshCw,
 } from 'lucide-react'
 
 const navigation = [
@@ -49,6 +50,11 @@ const navigation = [
     name: '个人资料',
     href: '/profile',
     icon: User,
+  },
+  {
+    name: 'PWA 更新',
+    href: '/pwa-update',
+    icon: RefreshCw,
   },
 ]
 
