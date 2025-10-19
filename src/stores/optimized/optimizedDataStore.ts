@@ -70,7 +70,7 @@ const lazyExportToJSON = async (data: ExportPayload, filename: string): Promise<
     exportInfo: {
       timestamp: new Date().toISOString(),
       version: '1.0.0',
-      source: 'Tsuki的个人空间'
+      source: 'Tsuki'
     },
     ...data
   }
@@ -150,7 +150,7 @@ const lazyExportToPDF = async (data: ExportPayload, filename: string): Promise<E
 
   // Add title
   pdf.setFontSize(20)
-  pdf.text('Tsuki的个人空间数据导出', 20, yPosition)
+  pdf.text('Tsuki数据导出', 20, yPosition)
   yPosition += 20
 
   // Add export info

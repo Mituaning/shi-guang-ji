@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 
 // 健康检查端点，用于验证服务器连接
 export async function HEAD() {

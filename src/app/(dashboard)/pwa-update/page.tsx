@@ -1,13 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { RefreshCw, Smartphone, Monitor, CheckCircle, AlertCircle, Download } from 'lucide-react'
+import { RefreshCw, Smartphone, Monitor, CheckCircle, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { isPWAInstalled, updatePWA } from '@/utils/pwa-update'
+import { isPWAInstalled } from '@/utils/pwa-update'
 
 export default function PWAUpdatePage() {
   const [isInstalled, setIsInstalled] = useState(false)
@@ -69,9 +69,9 @@ export default function PWAUpdatePage() {
         return {
           title: 'Windows 更新步骤',
           steps: [
-            '打开"设置" → "应用" → "应用和功能"',
-            '搜索"Tsuki的个人空间"',
-            '点击应用，选择"卸载"',
+            '打开“设置” → “应用” → “应用和功能”',
+            '搜索“Tsuki”',
+            '点击应用，选择“卸载”',
             '重新访问网站',
             '在浏览器地址栏右侧点击安装图标',
             '确认安装'
@@ -81,24 +81,24 @@ export default function PWAUpdatePage() {
         return {
           title: 'Android 更新步骤',
           steps: [
-            '长按主屏幕上的"Tsuki的个人空间"图标',
-            '选择"卸载"或拖到顶部删除',
+            '长按主屏幕上的“Tsuki”图标',
+            '选择“卸载”或拖到顶部删除',
             '打开 Chrome 浏览器',
             '访问应用网站',
             '点击菜单（三个点）',
-            '选择"添加到主屏幕"'
+            '选择“添加到主屏幕”'
           ]
         }
       case 'ios':
         return {
           title: 'iOS/iPadOS 更新步骤',
           steps: [
-            '长按主屏幕上的"Tsuki的个人空间"图标',
-            '点击左上角的"×"删除',
+            '长按主屏幕上的“Tsuki”图标',
+            '点击左上角的“×”删除',
             '打开 Safari 浏览器',
             '访问应用网站',
             '点击分享按钮',
-            '选择"添加到主屏幕"'
+            '选择“添加到主屏幕”'
           ]
         }
       case 'mac':
@@ -106,8 +106,8 @@ export default function PWAUpdatePage() {
           title: 'macOS 更新步骤',
           steps: [
             '在 Chrome 中访问 chrome://apps',
-            '找到"Tsuki的个人空间"应用',
-            '右键选择"从 Chrome 中移除"',
+            '找到“Tsuki”应用',
+            '右键选择“从 Chrome 中移除”',
             '重新访问网站',
             '点击地址栏的安装按钮',
             '确认安装'
@@ -138,7 +138,7 @@ export default function PWAUpdatePage() {
             PWA 应用更新
           </h1>
           <p className="text-muted-foreground">
-            更新您的Tsuki的个人空间应用，获得最新的动漫风格图标和功能改进
+            更新您的Tsuki应用，获得最新的动漫风格图标和功能改进
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function PWAUpdatePage() {
             <CheckCircle className="h-4 w-4" />
             <AlertTitle>检测到已安装的 PWA</AlertTitle>
             <AlertDescription>
-              您已经安装了Tsuki的个人空间 PWA 应用。请按照下面的步骤更新到最新版本。
+              您已经安装了Tsuki PWA 应用。请按照下面的步骤更新到最新版本。
             </AlertDescription>
           </Alert>
         ) : (
@@ -156,7 +156,7 @@ export default function PWAUpdatePage() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>未检测到 PWA 安装</AlertTitle>
             <AlertDescription>
-              您似乎还没有安装Tsuki的个人空间 PWA。点击浏览器地址栏的安装按钮即可安装。
+              您似乎还没有安装Tsuki PWA。点击浏览器地址栏的安装按钮即可安装。
             </AlertDescription>
           </Alert>
         )}
@@ -257,7 +257,7 @@ export default function PWAUpdatePage() {
                 <div className="space-y-2">
                   <h3 className="font-semibold">自动更新方法</h3>
                   <p className="text-sm text-muted-foreground">
-                    点击上方的"立即更新"按钮，系统会自动清除缓存并重新加载应用。
+                    点击上方的“立即更新”按钮，系统会自动清除缓存并重新加载应用。
                     这是最简单快速的更新方式。
                   </p>
                 </div>
@@ -274,8 +274,8 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">方法 1：通过设置卸载</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>Win + I 打开设置</li>
-                        <li>选择"应用" → "应用和功能"</li>
-                        <li>搜索"Tsuki的个人空间"</li>
+                        <li>选择“应用” → “应用和功能”</li>
+                        <li>搜索“Tsuki”</li>
                         <li>点击三个点 → 卸载</li>
                         <li>重新访问网站安装</li>
                       </ol>
@@ -284,8 +284,8 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">方法 2：通过浏览器管理</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>在 Edge 中访问 edge://apps</li>
-                        <li>找到Tsuki的个人空间应用</li>
-                        <li>点击"..." → 卸载</li>
+                        <li>找到Tsuki应用</li>
+                        <li>点击“...” → 卸载</li>
                         <li>重新访问网站安装</li>
                       </ol>
                     </div>
@@ -304,11 +304,11 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">Chrome PWA 更新</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>长按主屏幕图标</li>
-                        <li>选择"应用信息"</li>
-                        <li>点击"卸载"</li>
+                        <li>选择“应用信息”</li>
+                        <li>点击“卸载”</li>
                         <li>打开 Chrome，访问网站</li>
-                        <li>点击菜单 → "安装应用"</li>
-                        <li>点击"安装"确认</li>
+                        <li>点击菜单 → “安装应用”</li>
+                        <li>点击“安装”确认</li>
                       </ol>
                     </div>
                     <div>
@@ -335,12 +335,12 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">Safari PWA 更新</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>进入编辑主屏幕模式</li>
-                        <li>点击图标左上角的"-"</li>
+                        <li>点击图标左上角的“-”</li>
                         <li>确认删除</li>
                         <li>打开 Safari，访问网站</li>
                         <li>点击分享按钮（方框带箭头）</li>
-                        <li>向下滑动，选择"添加到主屏幕"</li>
-                        <li>点击"添加"</li>
+                        <li>向下滑动，选择“添加到主屏幕”</li>
+                        <li>点击“添加”</li>
                       </ol>
                     </div>
                     <div>
@@ -366,11 +366,11 @@ export default function PWAUpdatePage() {
                       <p className="font-medium mb-1">Chrome/Edge PWA 更新</p>
                       <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
                         <li>在 Chrome 地址栏输入 chrome://apps</li>
-                        <li>找到Tsuki的个人空间</li>
-                        <li>右键 → "从 Chrome 中移除"</li>
+                        <li>找到Tsuki</li>
+                        <li>右键 → “从 Chrome 中移除”</li>
                         <li>重新访问网站</li>
                         <li>点击地址栏右侧的安装图标</li>
-                        <li>点击"安装"</li>
+                        <li>点击“安装”</li>
                       </ol>
                     </div>
                     <div>
@@ -380,7 +380,7 @@ export default function PWAUpdatePage() {
                         <li>右键 → 移到废纸篓</li>
                         <li>打开 Safari，访问网站</li>
                         <li>点击分享按钮</li>
-                        <li>选择"添加到 Dock"</li>
+                        <li>选择“添加到 Dock”</li>
                       </ol>
                     </div>
                   </div>
@@ -464,3 +464,6 @@ export default function PWAUpdatePage() {
     </DashboardLayout>
   )
 }
+
+
+

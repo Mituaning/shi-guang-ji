@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import type { BadgeProps } from '@/components/ui/badge'
 
 interface PerformanceMetrics {
   // 网络状态
@@ -32,6 +33,20 @@ interface PerformanceMetrics {
   swCacheSize: number
 }
 
+type NavigatorWithConnection = Navigator & {
+  connection?: {
+    type?: string
+    effectiveType?: string
+    downlink?: number
+    rtt?: number
+  }
+}
+
+type ConnectionQuality = {
+  label: string
+  color: NonNullable<BadgeProps['variant']>
+}
+
 export function PWAPerformanceMonitor() {
   const [metrics, setMetrics] = useState<PerformanceMetrics>({
     online: true,
@@ -51,12 +66,8 @@ export function PWAPerformanceMonitor() {
     swCacheSize: 0,
   })
 
-  const [isCollecting, setIsCollecting] = useState(false)
-
   useEffect(() => {
     const collectMetrics = async () => {
-      setIsCollecting(true)
-
       const newMetrics: Partial<PerformanceMetrics> = {}
 
       // 网络状态
@@ -64,7 +75,7 @@ export function PWAPerformanceMonitor() {
 
       // 网络信息 API
       if ('connection' in navigator) {
-        const connection = (navigator as any).connection
+        const connection = (navigator as NavigatorWithConnection).connection
         if (connection) {
           newMetrics.connectionType = connection.type || 'unknown'
           newMetrics.effectiveType = connection.effectiveType || 'unknown'
@@ -143,7 +154,6 @@ export function PWAPerformanceMonitor() {
       }
 
       setMetrics(prev => ({ ...prev, ...newMetrics }))
-      setIsCollecting(false)
     }
 
     collectMetrics()
@@ -178,7 +188,7 @@ export function PWAPerformanceMonitor() {
     return `${(ms / 1000).toFixed(2)}s`
   }
 
-  const getConnectionQuality = () => {
+  const getConnectionQuality = (): ConnectionQuality => {
     if (!metrics.online) return { label: '离线', color: 'destructive' }
     if (metrics.effectiveType === '4g') return { label: '优秀', color: 'default' }
     if (metrics.effectiveType === '3g') return { label: '良好', color: 'secondary' }
@@ -268,7 +278,7 @@ export function PWAPerformanceMonitor() {
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">连接状态</span>
-              <Badge variant={connectionQuality.color as any}>
+              <Badge variant={connectionQuality.color}>
                 {connectionQuality.label}
               </Badge>
             </div>

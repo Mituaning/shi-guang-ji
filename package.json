@@ -2,7 +2,7 @@
   "name": "tsuki",
   "version": "1.0.0",
   "private": true,
-  "description": "Tsuki - 个人生活记录应用",
+  "description": "Tsuki - 涓汉鐢熸椿璁板綍搴旂敤",
   "main": "electron-main.js",
   "author": "Your Name",
   "scripts": {
@@ -21,7 +21,11 @@
     "lint:fix": "next lint --fix",
     "type-check": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "analyze": "cross-env ANALYZE=true next build",
+    "test:performance": "node scripts/test-performance.js",
+    "lighthouse": "cross-env SUPABASE_USE_MOCK=true lhci autorun",
+    "lighthouse:ci": "lhci autorun --config=lighthouserc.json"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -73,7 +77,8 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "zod": "^3.25.76",
-    "zustand": "^4.4.7"
+    "zustand": "^4.4.7",
+    "@sentry/nextjs": "^8.24.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.1.5",
@@ -102,7 +107,11 @@
     "supabase": "^2.39.2",
     "tailwindcss": "^3.4.0",
     "typescript": "^5",
-    "vitest": "^1.0.4"
+    "vitest": "^1.0.4",
+    "webpack-bundle-analyzer": "^4.10.2",
+    "lighthouse": "^12.8.2",
+    "chrome-launcher": "^1.2.1",
+    "@lhci/cli": "^0.15.1"
   },
   "build": {
     "appId": "com.tsuki.app",

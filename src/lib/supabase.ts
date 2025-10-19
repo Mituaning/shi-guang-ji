@@ -11,9 +11,77 @@ const ensureBrowserEnv = () => typeof window !== 'undefined'
 const buildMissingEnvMessage = () =>
   'Supabase client is not configured. Please provide NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.'
 
+const createMockQueryBuilder = () => {
+  const builder: Record<string, unknown> = {}
+
+  const wrap = () => new Proxy(builder, {
+    get(_target, prop) {
+      if (prop === 'then') {
+        return undefined
+      }
+
+      if (typeof prop === 'string') {
+        if (['select', 'insert', 'update', 'delete', 'eq', 'order', 'gte', 'lte', 'range', 'limit', 'ilike'].includes(prop)) {
+          return () => wrap()
+        }
+
+        if (['single', 'maybeSingle'].includes(prop)) {
+          return async () => ({ data: null, error: null })
+        }
+
+        if (['returns'].includes(prop)) {
+          return () => wrap()
+        }
+      }
+
+      return async () => ({ data: [], error: null })
+    },
+  })
+
+  return wrap()
+}
+
+const createMockClient = (): SupabaseBrowserClient => {
+  const mock = {
+    from: () => createMockQueryBuilder(),
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      getUser: async () => ({ data: { user: null }, error: null }),
+      signInWithPassword: async () => ({ data: { user: null, session: null }, error: null }),
+      signOut: async () => ({ error: null }),
+    },
+    storage: {
+      from: () => ({
+        download: async () => ({ data: null, error: null }),
+        upload: async () => ({ data: null, error: null }),
+        remove: async () => ({ data: null, error: null }),
+        list: async () => ({ data: [], error: null }),
+      }),
+    },
+    channel: () => ({ on: () => mock, subscribe: async () => ({ data: null, error: null }), unsubscribe: async () => ({ error: null }) }),
+    rpc: async () => ({ data: null, error: null }),
+  }
+
+  return mock as unknown as SupabaseBrowserClient
+}
+
+const shouldUseMockClient = () => {
+  if (process.env.SUPABASE_USE_MOCK === 'true') {
+    return true
+  }
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+
+  const looksLikePlaceholder = (value: string) =>
+    value.startsWith('REPLACE_') || value.includes('your_supabase') || value.trim() === ''
+
+  return looksLikePlaceholder(url) || looksLikePlaceholder(anonKey)
+}
+
 const createBrowserClient = () => {
   if (!ensureBrowserEnv()) {
-    return null
+    return shouldUseMockClient() ? createMockClient() : null
   }
 
   if (browserClient) {
@@ -24,6 +92,11 @@ const createBrowserClient = () => {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {
+    if (shouldUseMockClient()) {
+      browserClient = createMockClient()
+      return browserClient
+    }
+
     if (process.env.NODE_ENV !== 'production') {
       console.warn(buildMissingEnvMessage())
     }
@@ -38,7 +111,10 @@ export const getSupabaseClient = () => {
   const client = createBrowserClient()
 
   if (!client) {
-    throw new Error(buildMissingEnvMessage())
+    if (!shouldUseMockClient()) {
+      throw new Error(buildMissingEnvMessage())
+    }
+    return createMockClient()
   }
 
   return client
@@ -49,7 +125,10 @@ export const supabase = new Proxy({} as SupabaseBrowserClient, {
     const client = createBrowserClient()
 
     if (!client) {
-      throw new Error(buildMissingEnvMessage())
+      if (!shouldUseMockClient()) {
+        throw new Error(buildMissingEnvMessage())
+      }
+      return Reflect.get(createMockClient() as unknown as object, prop, receiver)
     }
 
     const value = Reflect.get(client as unknown as object, prop, receiver)
@@ -60,9 +139,9 @@ export const supabase = new Proxy({} as SupabaseBrowserClient, {
 
     return value
   }
-}) as SupabaseBrowserClient
+}) as unknown as SupabaseBrowserClient
 
-// 数据库类型定义
+
 export type Database = {
   public: {
     Tables: {

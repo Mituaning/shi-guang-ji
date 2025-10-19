@@ -2,16 +2,32 @@
 
 import { useEffect, useState } from 'react'
 import { Settings, Download, RefreshCw, Gauge, Wifi, HardDrive, Info, ChevronRight } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
+import type { BadgeProps } from '@/components/ui/badge'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { PWAPerformanceMonitor } from '@/components/pwa/PWAPerformanceMonitor'
 import { InstallGuide } from '@/components/pwa/InstallGuide'
 import { isPWAInstalled } from '@/utils/pwa-update'
+
+type BadgeVariant = NonNullable<BadgeProps['variant']>
+
+type FeatureItem = {
+  icon: LucideIcon
+  title: string
+  description: string
+  status: string
+  statusColor: BadgeVariant
+  action: string
+  onClick?: () => void
+  href?: string
+  scroll?: string
+}
 
 export default function PWAManagementPage() {
   const [showInstallGuide, setShowInstallGuide] = useState(false)
@@ -21,11 +37,11 @@ export default function PWAManagementPage() {
     setIsInstalled(isPWAInstalled())
   }, [])
 
-  const features = [
+  const features: FeatureItem[] = [
     {
       icon: Download,
       title: '应用安装',
-      description: '将Tsuki的个人空间安装到您的设备',
+      description: '将Tsuki安装到您的设备',
       status: isInstalled ? '已安装' : '未安装',
       statusColor: isInstalled ? 'default' : 'secondary',
       action: '查看指南',
@@ -125,7 +141,7 @@ export default function PWAManagementPage() {
               PWA 已安装
             </AlertTitle>
             <AlertDescription className="text-green-700 dark:text-green-500">
-              您可以从主屏幕或应用列表中直接打开Tsuki的个人空间。
+              您可以从主屏幕或应用列表中直接打开Tsuki。
             </AlertDescription>
           </Alert>
         )}
@@ -147,7 +163,7 @@ export default function PWAManagementPage() {
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <feature.icon className="h-5 w-5 text-primary" />
-                  <Badge variant={feature.statusColor as any}>
+                  <Badge variant={feature.statusColor}>
                     {feature.status}
                   </Badge>
                 </div>
@@ -195,7 +211,7 @@ export default function PWAManagementPage() {
               <CardHeader>
                 <CardTitle>离线功能</CardTitle>
                 <CardDescription>
-                  即使没有网络连接，您也可以继续使用Tsuki的个人空间
+                  即使没有网络连接，您也可以继续使用Tsuki
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -428,9 +444,9 @@ export default function PWAManagementPage() {
 
                   <Alert>
                     <Info className="h-4 w-4" />
-                    <AlertTitle>Tsuki的个人空间 PWA</AlertTitle>
+                    <AlertTitle>Tsuki PWA</AlertTitle>
                     <AlertDescription>
-                      Tsuki的个人空间完全支持 PWA 标准，为您提供最佳的跨平台体验。
+                      Tsuki完全支持 PWA 标准，为您提供最佳的跨平台体验。
                       无论您使用 Windows、Mac、Android 还是 iOS 设备，
                       都能获得一致且流畅的使用体验。
                     </AlertDescription>

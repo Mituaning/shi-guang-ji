@@ -1,18 +1,28 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Download, X, Smartphone, Monitor, Check, ChevronRight } from 'lucide-react'
+import { Download, Smartphone, Monitor, Check, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
+type NavigatorWithStandalone = Navigator & { standalone?: boolean }
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
+type WindowWithDeferredPrompt = Window & {
+  deferredPrompt?: BeforeInstallPromptEvent
+}
+
 interface InstallGuideProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
-
 export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) {
   const [platform, setPlatform] = useState<'desktop' | 'mobile'>('desktop')
   const [browser, setBrowser] = useState<'chrome' | 'edge' | 'safari' | 'other'>('chrome')
@@ -40,7 +50,8 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
 
     // 检测是否已安装
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-    const isIOSStandalone = ('standalone' in window.navigator) && (window.navigator as any).standalone
+    const navigatorWithStandalone = window.navigator as NavigatorWithStandalone
+    const isIOSStandalone = Boolean(navigatorWithStandalone.standalone)
     setInstalled(isStandalone || isIOSStandalone)
   }, [])
 
@@ -103,10 +114,10 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Download className="h-5 w-5 text-primary" />
-            安装Tsuki的个人空间应用
+            安装Tsuki应用
           </DialogTitle>
           <DialogDescription>
-            将Tsuki的个人空间安装为独立应用，获得更好的使用体验
+            将Tsuki安装为独立应用，获得更好的使用体验
           </DialogDescription>
         </DialogHeader>
 
@@ -114,7 +125,7 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
           <Alert className="border-green-500 bg-green-50">
             <Check className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-800">
-              太棒了！您已经安装了Tsuki的个人空间应用。
+              太棒了！您已经安装了Tsuki应用。
             </AlertDescription>
           </Alert>
         ) : (
@@ -242,19 +253,19 @@ export function InstallGuide({ open = false, onOpenChange }: InstallGuideProps) 
             稍后再说
           </Button>
           {!installed && (
-            <Button className="btn-gradient" onClick={() => {
-              // 触发浏览器的安装提示（如果支持）
-              if ('BeforeInstallPromptEvent' in window) {
-                const event = (window as any).deferredPrompt
-                if (event) {
-                  event.prompt()
+            <Button
+              className="btn-gradient"
+              onClick={() => {
+                if ('BeforeInstallPromptEvent' in window) {
+                  const deferredPrompt = (window as WindowWithDeferredPrompt).deferredPrompt
+                  if (deferredPrompt) {
+                    void deferredPrompt.prompt()
+                    return
+                  }
                 }
-              }
-              // 否则显示手动安装说明
-              else {
                 alert('请按照上述步骤手动安装应用')
-              }
-            }}>
+              }}
+            >
               <Download className="mr-2 h-4 w-4" />
               立即安装
             </Button>

@@ -14,6 +14,8 @@ import { OptimizedDashboard } from '@/components/analytics/OptimizedDashboard';
 <OptimizedDashboard userId={userId} dateRange={dateRange} />
 ```
 
+> ✅ 已完成：仪表盘路由现已切换至 `OptimizedDashboard`，并接入实时统计数据。
+
 #### 樱花动画替换
 ```typescript
 // 替换原有的樱花组件
@@ -28,6 +30,8 @@ import { OptimizedSakura } from '@/components/decorations/OptimizedSakura';
 />
 ```
 
+> ✅ 已完成：全局 `OptimizedDecorationsProvider` 已启用新的樱花效果，并支持根据主题设置动态控制密度与蝴蝶装饰。
+
 #### 长列表优化
 ```typescript
 // 对于长列表，使用 VirtualList 组件
@@ -41,6 +45,8 @@ import { VirtualList } from '@/components/common/VirtualList';
   renderItem={(item, index) => <ItemComponent item={item} />}
 />
 ```
+
+> ✅ 已完成：日记与媒体页面已分别使用 `OptimizedDiaryList`、`OptimizedMediaGrid` 引入虚拟滚动与动态高度估算。
 
 ### 2. 性能监控启用
 在应用入口处启用性能监控：

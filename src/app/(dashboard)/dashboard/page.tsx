@@ -2,27 +2,28 @@
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Calendar, BookOpen, Camera, Heart, TrendingUp } from 'lucide-react'
+import { Calendar, BookOpen, Heart, TrendingUp } from 'lucide-react'
 
 import '@/styles/auth.css'
 
+import { OptimizedDashboard } from '@/components/analytics/OptimizedDashboard'
 import { Illustration3D } from '@/components/auth/Illustration3D'
 import { OrbLayer } from '@/components/decorations/OrbLayer'
 import { GlassSection } from '@/components/layout/GlassLayout'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Button } from '@/components/ui/button'
+import { calculateStreaks } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
+import {
+  createDashboardAnalyticsMap,
+  type DashboardAnalyticsBundle,
+  type PeriodOption,
+} from '@/lib/analytics/dashboardBundles'
 import { useAuthStore } from '@/stores/authStore'
-import { useCheckInStore, checkInUtils } from '@/stores/checkInStore'
+import { useCheckInStore } from '@/stores/checkInStore'
 import { useDiaryStore } from '@/stores/diaryStore'
 import { useMediaStore } from '@/stores/mediaStore'
 
-const STAT_GRADIENTS = [
-  'from-blue-500 to-cyan-500',
-  'from-green-500 to-emerald-500',
-  'from-blue-500 to-sky-500',
-  'from-orange-500 to-red-500',
-] as const
 
 type Activity = {
   type: 'checkin' | 'diary' | 'photo'
@@ -51,6 +52,16 @@ export default function DashboardPage() {
   const { diaries, getDiaries } = useDiaryStore()
   const { mediaFiles, getMediaFiles } = useMediaStore()
 
+  const streakSummary = useMemo(
+    () => calculateStreaks({ diaries, checkIns, mediaFiles }),
+    [diaries, checkIns, mediaFiles],
+  )
+
+  const analyticsByPeriod = useMemo<Record<PeriodOption, DashboardAnalyticsBundle>>(() => {
+    const streakDays = streakSummary.currentStreak
+    return createDashboardAnalyticsMap({ diaries, checkIns, mediaFiles, streakDays })
+  }, [checkIns, diaries, mediaFiles, streakSummary])
+
   const handleGoToCheckIn = () => {
     router.push('/check-in')
   }
@@ -65,59 +76,6 @@ export default function DashboardPage() {
       router.push('/media')
     }
   }
-
-  const stats = useMemo(() => {
-    const monthlyCheckIns = checkInUtils.getMonthlyCheckIns(checkIns)
-    const streakDays = checkInUtils.getStreakDays(checkIns)
-
-    const totalDiaries = diaries.length
-    const currentDate = new Date()
-    const currentYear = currentDate.getFullYear()
-    const currentMonth = currentDate.getMonth() + 1
-    const monthlyDiaries = diaries.filter((diary) => {
-      const diaryDate = new Date(diary.created_at)
-      return diaryDate.getFullYear() === currentYear && diaryDate.getMonth() + 1 === currentMonth
-    }).length
-
-    const totalPhotos = mediaFiles.filter((file) => file.file_type === 'image').length
-    const monthlyPhotos = mediaFiles.filter((file) => {
-      const fileDate = new Date(file.created_at)
-      return file.file_type === 'image' && fileDate.getFullYear() === currentYear && fileDate.getMonth() + 1 === currentMonth
-    }).length
-
-    const recentCheckIns = checkIns.slice(0, 30)
-    const positiveModesCount = recentCheckIns.filter((checkIn) =>
-      ['happy', 'excited', 'calm', 'grateful'].includes(checkIn.mood)
-    ).length
-    const moodIndex = recentCheckIns.length > 0 ? Math.round((positiveModesCount / recentCheckIns.length) * 100) : 0
-
-    return [
-      {
-        title: '本月打卡',
-        value: monthlyCheckIns.toString(),
-        description: streakDays > 0 ? `连续打卡 ${streakDays} 天` : '开始您的打卡之旅',
-        icon: Calendar,
-      },
-      {
-        title: '日记数量',
-        value: totalDiaries.toString(),
-        description: monthlyDiaries > 0 ? `本月新增 ${monthlyDiaries} 篇` : '还没有日记',
-        icon: BookOpen,
-      },
-      {
-        title: '照片数量',
-        value: totalPhotos.toString(),
-        description: monthlyPhotos > 0 ? `本月新增 ${monthlyPhotos} 张` : '还没有照片',
-        icon: Camera,
-      },
-      {
-        title: '心情指数',
-        value: `${moodIndex}%`,
-        description: moodIndex > 0 ? '基于最近的心情记录' : '暂无心情数据',
-        icon: Heart,
-      },
-    ]
-  }, [checkIns, diaries, mediaFiles])
 
   const activities = useMemo(() => {
     const result: Activity[] = []
@@ -251,41 +209,9 @@ export default function DashboardPage() {
                 成长轨迹
               </span>
             }
-            description="快速了解本月的打卡、日记和心情概况"
+            description="通过多维度图表了解近期的日记、打卡与心情趋势"
           >
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-              {stats.map((stat, index) => {
-                const Icon = stat.icon
-
-                return (
-                  <div
-                    key={stat.title}
-                    className="glass-surface/secondary relative overflow-hidden rounded-3xl border border-white/15 p-6"
-                  >
-                    <span
-                      className={cn(
-                        'pointer-events-none absolute right-[-40px] top-[-40px] h-32 w-32 rounded-full bg-gradient-to-br opacity-40 blur-3xl',
-                        STAT_GRADIENTS[index % STAT_GRADIENTS.length]
-                      )}
-                      aria-hidden
-                    />
-                    <div className="relative flex items-center justify-between">
-                      <p className="text-sm text-muted-foreground">{stat.title}</p>
-                      <span
-                        className={cn(
-                          'flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg',
-                          STAT_GRADIENTS[index % STAT_GRADIENTS.length]
-                        )}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </span>
-                    </div>
-                    <p className="relative mt-6 text-3xl font-semibold text-gradient-primary">{stat.value}</p>
-                    <p className="relative mt-2 text-sm text-muted-foreground">{stat.description}</p>
-                  </div>
-                )
-              })}
-            </div>
+            <OptimizedDashboard userId={user?.id ?? 'guest'} analytics={analyticsByPeriod} />
           </GlassSection>
 
           <GlassSection

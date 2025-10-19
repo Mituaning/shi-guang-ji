@@ -109,7 +109,7 @@ export default function CheckInPage() {
                 每日打卡
               </span>
             }
-            description="用几秒钟记录当下的情绪和灵感，Tsuki的个人空间会陪伴你每一天。"
+            description="用几秒钟记录当下的情绪和灵感，Tsuki会陪伴你每一天。"
             glassStrength="soft"
           >
             <p className="text-sm text-muted-foreground md:text-base">

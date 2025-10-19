@@ -103,7 +103,7 @@ export function InstallPrompt() {
               <div className="p-1.5 rounded-lg bg-gradient-primary">
                 <Smartphone className="h-4 w-4 text-white" />
               </div>
-              <CardTitle className="text-sm">安装Tsuki的个人空间</CardTitle>
+              <CardTitle className="text-sm">安装Tsuki</CardTitle>
             </div>
             <Button
               variant="ghost"
@@ -115,7 +115,7 @@ export function InstallPrompt() {
             </Button>
           </div>
           <CardDescription className="text-xs">
-            将Tsuki的个人空间安装到主屏幕，获得类似原生应用的体验
+            将Tsuki安装到主屏幕，获得类似原生应用的体验
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-0">

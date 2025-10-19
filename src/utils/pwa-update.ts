@@ -2,6 +2,8 @@ const canUseWindow = () => typeof window !== 'undefined'
 const canUseNavigator = () => canUseWindow() && typeof navigator !== 'undefined'
 const canUseCaches = () => canUseWindow() && 'caches' in window
 
+type NavigatorWithStandalone = Navigator & { standalone?: boolean }
+
 export const updatePWA = () => {
   if (!canUseNavigator()) {
     return
@@ -104,7 +106,8 @@ export const isPWAInstalled = () => {
   }
 
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-  const isIOSStandalone = 'standalone' in window.navigator && (window.navigator as any).standalone
+  const navigatorWithStandalone = window.navigator as NavigatorWithStandalone
+  const isIOSStandalone = navigatorWithStandalone.standalone ?? false
 
   return isStandalone || Boolean(isIOSStandalone)
 }

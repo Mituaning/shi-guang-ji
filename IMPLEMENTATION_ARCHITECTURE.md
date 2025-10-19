@@ -76,9 +76,15 @@ src/
 
 #### 2. 智能分析模块  
 - [ ] 情绪分析服务
-- [ ] 数据可视化组件
+- [x] 数据可视化组件（2025-10 仪表盘优化）
 - [ ] 习惯追踪系统
 - [ ] 年度报告生成
+
+##### 仪表盘数据流架构（2025-10 优化）
+- 页面 `src/app/(dashboard)/dashboard/page.tsx` 聚合打卡、日记、媒体三类数据，按周 / 月 / 年阶段构建 `DashboardAnalyticsBundle`，输出情绪分布、时间段偏好和增长率等指标。
+- 借助 `date-fns` 完成时间窗口切片，并复用 `calculateStreaks`，确保连续打卡统计口径与现有 Store 保持一致。
+- `OptimizedDashboard` 组件新增 `analytics` 属性，优先消费页面预计算结果，未提供时退化为内部 `useMemo` 推导，兼顾性能与复用性。
+- `DashboardStats`、`DashboardCharts`、`DashboardInsights` 统一使用结构化的仪表盘数据，后续可无缝接入真实接口或缓存策略。
 
 #### 3. 时间胶囊模块
 - [ ] 定时任务服务

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -76,7 +76,7 @@ function LoginInner() {
 
     toast({
       title: '登录成功',
-      description: '欢迎回到Tsuki的个人空间',
+      description: '欢迎回到Tsuki',
     })
     router.replace(redirectTo)
   }
@@ -101,7 +101,7 @@ function LoginInner() {
 
           {/* 左侧说明文字 */}
           <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
-            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">欢迎来到Tsuki的个人空间</h3>
+            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">欢迎来到Tsuki</h3>
             <div className="space-y-3 text-sm text-[#4A6785]">
               <div className="flex items-center gap-2 justify-center">
                 <Sparkles className="w-4 h-4 text-[#4A90E2]" />
@@ -136,7 +136,7 @@ function LoginInner() {
             </div>
 
             <h1 className="auth-modern-title">用户登录</h1>
-            <p className="auth-modern-subtitle">欢迎来到Tsuki的个人空间</p>
+            <p className="auth-modern-subtitle">欢迎来到Tsuki</p>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               {/* 邮箱输入 */}

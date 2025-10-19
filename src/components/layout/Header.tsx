@@ -132,7 +132,7 @@ export function Header() {
           <SheetContent className="w-full max-w-sm p-0">
             <SheetHeader className="px-6 py-4">
               <SheetTitle>导航菜单</SheetTitle>
-              <SheetDescription>快速访问Tsuki的个人空间核心功能</SheetDescription>
+              <SheetDescription>快速访问Tsuki核心功能</SheetDescription>
             </SheetHeader>
             <div className="space-y-6 px-6 py-4">
               <GlobalSearch

@@ -167,7 +167,7 @@ export const useDataStore = create<DataStore>((set, get) => ({
       })
 
       const timestamp = formatDate(new Date(), 'yyyy-MM-dd-HHmmss')
-      const defaultFilename = `Tsuki的个人空间导出-${timestamp}`
+      const defaultFilename = `Tsuki导出-${timestamp}`
 
       let exportResult: ExportResult
       switch (format) {
@@ -340,7 +340,7 @@ export const useDataStore = create<DataStore>((set, get) => ({
 
   createBackup: async (data) => {
     const timestamp = formatDate(new Date(), 'yyyy-MM-dd-HHmmss')
-    const filename = `Tsuki的个人空间完整备份-${timestamp}.zip`
+    const filename = `Tsuki完整备份-${timestamp}.zip`
 
     await get().exportData(data, {
       format: 'zip',
@@ -456,7 +456,7 @@ async function exportToJSON(data: ExportDataSet, filename: string): Promise<Expo
     exportInfo: {
       timestamp: new Date().toISOString(),
       version: '1.0.0',
-      source: 'Tsuki的个人空间'
+      source: 'Tsuki'
     },
     ...data
   }
@@ -542,7 +542,7 @@ async function exportToPDF(data: ExportDataSet, filename: string): Promise<Expor
   let recordCount = 0
 
   pdf.setFontSize(20)
-  pdf.text('Tsuki的个人空间数据导出', 20, yPosition)
+  pdf.text('Tsuki数据导出', 20, yPosition)
   yPosition += 20
 
   pdf.setFontSize(12)
@@ -598,7 +598,7 @@ async function exportToZip(
     exportInfo: {
       timestamp: new Date().toISOString(),
       version: '1.0.0',
-      source: 'Tsuki的个人空间',
+      source: 'Tsuki',
       includeMedia
     },
     ...data
@@ -618,7 +618,7 @@ async function exportToZip(
     zip.file('media-files.csv', Papa.unparse(data.mediaFiles))
   }
 
-  const readme = `Tsuki的个人空间数据导出包\n\n导出时间: ${formatDate(new Date(), 'yyyy-MM-dd HH:mm:ss')}\n版本: 1.0.0\n\n文件说明:\n- data.json: 完整的 JSON 格式数据\n- diaries.csv: 日记数据 (CSV)\n- check-ins.csv: 打卡记录 (CSV)\n- media-files.csv: 媒体文件信息 (CSV)\n${includeMedia ? '- media/: 媒体文件目录\n' : ''}\n注意: 此导出包可用于数据备份或迁移到其他平台。\n`
+  const readme = `Tsuki数据导出包\n\n导出时间: ${formatDate(new Date(), 'yyyy-MM-dd HH:mm:ss')}\n版本: 1.0.0\n\n文件说明:\n- data.json: 完整的 JSON 格式数据\n- diaries.csv: 日记数据 (CSV)\n- check-ins.csv: 打卡记录 (CSV)\n- media-files.csv: 媒体文件信息 (CSV)\n${includeMedia ? '- media/: 媒体文件目录\n' : ''}\n注意: 此导出包可用于数据备份或迁移到其他平台。\n`
 
   zip.file('README.txt', readme)
 

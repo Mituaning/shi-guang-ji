@@ -9,35 +9,39 @@ import { DashboardStats } from './DashboardStats'
 import { DashboardCharts } from './DashboardCharts'
 import { DashboardInsights } from './DashboardInsights'
 
-interface DashboardProps {
+import {
+  PERIOD_OPTIONS,
+  type PeriodOption,
+  type DashboardAnalyticsBundle,
+  type DashboardData,
+  type DashboardStatsSummary,
+  type EmotionStat,
+  type DailyDataPoint,
+  type TimeDistribution,
+  type TagStat,
+  type WeatherMood,
+} from '@/lib/analytics/dashboardBundles'
+
+export type {
+  DashboardAnalyticsBundle,
+  DashboardData,
+  DashboardStatsSummary,
+  EmotionStat,
+  DailyDataPoint,
+  TimeDistribution,
+  TagStat,
+  WeatherMood,
+  PeriodOption,
+} from '@/lib/analytics/dashboardBundles'
+
+export interface DashboardProps {
   userId: string
   dateRange?: {
     start: Date
     end: Date
   }
+  analytics?: Partial<Record<PeriodOption, DashboardAnalyticsBundle>>
 }
-
-type EmotionStat = { name: string; value: number; percentage: number }
-type DailyDataPoint = { date: string; entries: number; mood: number; words: number }
-type TimeDistribution = { time: string; count: number }
-type TagStat = { name: string; count: number }
-type WeatherMood = { weather: string; avgMood: number; count: number }
-
-interface DashboardData {
-  emotionData: EmotionStat[]
-  dailyData: DailyDataPoint[]
-  timeDistribution: TimeDistribution[]
-  tags: TagStat[]
-  mediaStats: {
-    photos: number
-    videos: number
-    audio: number
-  }
-  weatherMood: WeatherMood[]
-}
-
-const PERIOD_OPTIONS = ['week', 'month', 'year'] as const
-type PeriodOption = (typeof PERIOD_OPTIONS)[number]
 
 type TabOption = 'overview' | 'charts' | 'insights'
 
@@ -110,7 +114,7 @@ const useDashboardData = (userId: string, selectedPeriod: PeriodOption): Dashboa
   }, [selectedPeriod, userId])
 }
 
-const useStatsData = (data: DashboardData) => {
+const useStatsData = (data: DashboardData): DashboardStatsSummary => {
   return useMemo(() => {
     const totalEntries = data.dailyData.reduce((sum, day) => sum + day.entries, 0)
     const avgMood =
@@ -137,12 +141,15 @@ const useStatsData = (data: DashboardData) => {
   }, [data])
 }
 
-export const OptimizedDashboard = ({ userId }: DashboardProps) => {
+export const OptimizedDashboard = ({ userId, analytics }: DashboardProps) => {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodOption>('month')
   const [activeTab, setActiveTab] = useState<TabOption>('overview')
 
-  const dashboardData = useDashboardData(userId, selectedPeriod)
-  const statsData = useStatsData(dashboardData)
+  const fallbackData = useDashboardData(userId, selectedPeriod)
+  const analyticsForPeriod = analytics?.[selectedPeriod]
+  const dashboardData = analyticsForPeriod?.data ?? fallbackData
+  const computedStats = useStatsData(dashboardData)
+  const statsData = analyticsForPeriod?.stats ?? computedStats
 
   const handleExportData = useCallback(() => {
     const dataToExport = {

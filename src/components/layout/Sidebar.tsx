@@ -95,7 +95,7 @@ export function Sidebar({ className }: SidebarProps) {
         <div className="px-3 py-2">
           <div className="space-y-1">
             <h2 className="mb-2 px-4 text-lg font-semibold tracking-tight">
-              Tsuki的个人空间
+              Tsuki
             </h2>
             <div className="space-y-1">
               {navigation.map(item => {

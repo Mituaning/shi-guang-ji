@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User, Gift, Heart, CheckCircle } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Lock, Mail, User, Gift, Heart, CheckCircle } from 'lucide-react'
 import Image from 'next/image'
 
 import '@/styles/auth-modern.css'
@@ -126,7 +126,7 @@ export default function RegisterPage() {
 
     toast({
       title: '注册成功',
-      description: '账号已经创建完成，欢迎加入Tsuki的个人空间',
+      description: '账号已经创建完成，欢迎加入Tsuki',
     })
 
     setTimeout(() => router.push('/login'), 1000)
@@ -152,7 +152,7 @@ export default function RegisterPage() {
 
           {/* 左侧说明文字 */}
           <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
-            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">加入Tsuki的个人空间</h3>
+            <h3 className="text-2xl font-bold mb-4 text-[#1E3A5F]">加入Tsuki</h3>
             <div className="space-y-3 text-sm text-[#4A6785]">
               <div className="flex items-center gap-2 justify-center">
                 <Gift className="w-4 h-4 text-[#4A90E2]" />
@@ -187,7 +187,7 @@ export default function RegisterPage() {
             </div>
 
             <h1 className="auth-modern-title">创建账号</h1>
-            <p className="auth-modern-subtitle">加入Tsuki的个人空间，开启精彩旅程</p>
+            <p className="auth-modern-subtitle">加入Tsuki，开启精彩旅程</p>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* 用户名输入 */}
